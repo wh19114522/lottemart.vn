@@ -40,17 +40,17 @@ window.LM_CONFIG = {
     delayMs: 800,
     ttlHours: 6,
 
-    /* 文案（主打「最低 3 折 / 最高减 70%」，指向首页专区） */
+    /* 文案（与首页唯一专区口径一致：70% 专区 = 付 70% = 减 30%，指向 #deals-70） */
     badge: 'Ưu Đãi Lớn Nhất Năm',
-    headline: 'DEAL 3 CHẤM — GIẢM ĐẾN 70%',
-    heroTitle: '70%',
+    headline: 'DEAL 7 CHẤM — GIẢM 30%',
+    heroTitle: '30%',
     heroTitleSub: 'OFF',
-    ribbon: 'Giá chỉ từ 30% — Săn ngay!',
+    ribbon: 'Giá chỉ còn 70% — Săn ngay!',
     script: 'Tuyển chọn mỗi ngày · số lượng có hạn',
     brand: 'LOTTE MART',
     countdownLabel: 'Ưu đãi kết thúc sau',
     cta: 'Săn ưu đãi ngay',
-    ctaHref: '/#deals',
+    ctaHref: '/#deals-70',
     dismiss: 'Để sau',
 
     /* 卖点（CTR：免运费 + 当日送达 + 正品） */

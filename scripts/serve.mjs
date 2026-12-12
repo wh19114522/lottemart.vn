@@ -17,6 +17,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { pathToFileURL } from 'node:url';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const DIST = path.join(ROOT, 'dist');
@@ -223,7 +224,36 @@ const apiCustomer = (req, res, url, body) => {
 /* ---------------------------------------------------------------- 路由 */
 const POLICY = new Set(['about-us', 'privacy', 'membership-policy', 'faq', 'shipping-delivery', 'exchange-refund', 'cookies-policy', 'account-management']);
 
-const serve = (req, res) => {
+/* ---- 真·Pages Functions：直接加载 functions/ 里的同一份代码，本地与线上不会漂移 ---- */
+const fnCache = new Map();
+const loadFn = async (rel) => {
+  if (!fnCache.has(rel)) fnCache.set(rel, await import(pathToFileURL(path.join(ROOT, rel)).href));
+  return fnCache.get(rel);
+};
+const mimeOf = (f) => {
+  const e = path.extname(f).toLowerCase();
+  return e === '.html' ? 'text/html; charset=utf-8'
+    : e === '.json' ? 'application/json; charset=utf-8'
+    : e === '.js' ? 'application/javascript; charset=utf-8'
+    : e === '.css' ? 'text/css; charset=utf-8'
+    : e === '.svg' ? 'image/svg+xml'
+    : e === '.xml' ? 'application/xml; charset=utf-8'
+    : 'application/octet-stream';
+};
+/* 模拟 Cloudflare 的 env.ASSETS.fetch：只从 dist/ 读文件 */
+const makeAssets = () => ({
+  fetch: async (input) => {
+    const u = typeof input === 'string' ? input : input.url || input.href || String(input);
+    const p = new URL(u, 'http://local').pathname;
+    const f = path.join(DIST, decodeURIComponent(p).replace(/^\/+/, ''));
+    if (!f.startsWith(DIST) || !fs.existsSync(f) || !fs.statSync(f).isFile()) {
+      return new Response('not found', { status: 404 });
+    }
+    return new Response(fs.readFileSync(f), { status: 200, headers: { 'Content-Type': mimeOf(f) } });
+  },
+});
+
+const serve = async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host}`);
   const p = url.pathname;
 
@@ -241,6 +271,22 @@ const serve = (req, res) => {
     return req.on('end', () => apiCustomer(req, res, url, body));
   }
   if (p === '/api/bp/verify') return sendJson(res, { ok: false, reason: 'disabled' });
+
+  // ---- 商品页：跑真实的 functions/vi-nsg/product/[[path]].js（SSR 注入），失败才回落静态 ----
+  if (/^\/vi-nsg\/product\//.test(p)) {
+    try {
+      const mod = await loadFn('functions/vi-nsg/product/[[path]].js');
+      const r = await mod.onRequest({
+        env: { ASSETS: makeAssets() },
+        request: new Request(url.href, { method: req.method, headers: req.headers }),
+      });
+      const html = await r.text();
+      res.writeHead(r.status, { ...baseHeaders(), 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+      return res.end(html);
+    } catch (e) {
+      console.error('[serve] product SSR 失败，回落静态 product.html:', e && e.message);
+    }
+  }
 
   // ---- 伪静态路由 ----
   let file = null;
@@ -290,12 +336,12 @@ if (!fs.existsSync(DIST)) {
 
 http
   .createServer((req, res) => {
-    try {
-      serve(req, res);
-    } catch (e) {
-      console.error('[serve]', e);
-      send(res, 500, 'Internal error');
-    }
+    Promise.resolve()
+      .then(() => serve(req, res))
+      .catch((e) => {
+        console.error('[serve]', e);
+        if (!res.headersSent) send(res, 500, 'Internal error');
+      });
   })
   .listen(PORT, '127.0.0.1', () => {
     console.log(`[serve] http://127.0.0.1:${PORT}`);

@@ -52,8 +52,8 @@ for (const f of fs.readdirSync(path.join(DATA, 'p'))) {
   }
 }
 
-/* ---- 2. 3 折专区商品 id ---- */
-const deals = new Set((readJson(path.join(DATA, 'deals.json'), { items: [] }).items || []).map((x) => String(x.i)));
+/* ---- 2. 70% 专区商品 id ---- */
+const deals = new Set((readJson(path.join(DATA, 'deals70.json'), { items: [] }).items || []).map((x) => String(x.i)));
 
 /* ---- 3. 按浏览量排序 ---- */
 const seen = new Set();

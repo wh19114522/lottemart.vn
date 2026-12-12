@@ -2,7 +2,7 @@
 
 `https://www.lottemart.vn/` 的 1:1 storefront 复刻 + 全套结账链路。纯静态站（Cloudflare Pages）+ Pages Functions，
 **零运行时依赖、不需要 npm install**。商品、价格、图片、类目、评价、条款文案全部来自原站真实数据；
-**售价 = 原站标价**；**只有首页三个专区打折：「3折专区」16 款（-70%）+「5折专区」9 款（-50%）+「7折专区」11 款（-30%）**。
+**售价 = 原站标价**；**只有首页「70% 专区」（Deal 7 Chấm — Giảm 30%）那 36 款是 7 折（付 70%，-30%）**；原「3折(30%)」「5折(50%)」两个专区已于 2026-12-13 并入。
 
 ---
 
@@ -10,10 +10,10 @@
 
 | 项 | 说明 |
 |---|---|
-| 首页 | `/` — 主视觉轮播（整幅，按源站 banner 1200×340 比例不裁切，带左右箭头 + 圆点）+ 6 个快捷入口 + 优惠券条 + **3折专区（人工精选 16 款）** + **5折专区（Deal 5 Chấm，9 款）** + **7折专区（Deal 7 Chấm，11 款）** + 9 个商品轨道（选项卡排序）+ 促销横幅 + 品牌带 + 四列页脚 + 进站弹窗 |
+| 首页 | `/` — 主视觉轮播（整幅，按源站 banner 1200×340 比例不裁切，带左右箭头 + 圆点）+ 6 个快捷入口 + 优惠券条 + **70% 专区（Deal 7 Chấm — Giảm 30%，36 款）**（原 3折/5折 专区已并入） + 9 个商品轨道（选项卡排序）+ 促销横幅 + 品牌带 + 四列页脚 + 进站弹窗 |
 | 类目页 | `/vi-nsg/category/<url_key>-c<id>` — 26 个一级 / 399 个类目节点 + **1 个源站虚拟类目「Giao 60 Phút」**，左筛选（Nổi bật / 类目树 / 配送 / 星级 / 品牌 / 价格区间 / 清除）+ 排序 + 分页 + 加购 |
 | 集合页 | `/vi-nsg/collection/<key>` — 8 个顶部导航集合，各自独立筛选与排序（详见下表），不再是同一份榜单 |
-| 商品页 | `/vi-nsg/product/<url_key>-p<id>` — 图集（4 图 + 放大/分享）、标签、`Lượt xem`、源站标价（专区商品为 3 折 + 划线价）、VAT 说明、短描述展开、库存条、数量步进器、收藏/收藏夹/加购、`Chi Tiết Sản Phẩm` 三选项卡（Mô tả / Đặc điểm / Đánh giá）、相关推荐横滑 |
+| 商品页 | `/vi-nsg/product/<url_key>-p<id>` — 图集（4 图 + 放大/分享）、标签、`Lượt xem`、源站标价（专区商品为 7 折 + 划线价）、VAT 说明、短描述展开、库存条、数量步进器、收藏/收藏夹/加购、`Chi Tiết Sản Phẩm` 三选项卡（Mô tả / Đặc điểm / Đánh giá）、相关推荐横滑（**边缘 SSR：爬虫不跑 JS 也能读到 H1/价格/OG/JSON-LD**） |
 | 搜索 | `/search?q=` — 全量 14,732 商品本地索引（去声调 + 多词 AND + SKU），结果用同一套筛选/排序 |
 | 购物车 | `/cart` — 改数量、删除、小计、优惠额、运费、合计、去结账 |
 | 结账页 | `/checkout` — 契约 §3/§4 的 head 三段顺序 + DOM，接 `/bp/` connector（20261121 版：守卫模式 + 面板托管验证屏）；账单字段与源站口径一致（见下） |
@@ -57,7 +57,7 @@
 | 动作 | 红色 `Săn ưu đãi ngay →`（跳 `ctaHref`）+ 灰色 `Để sau` + 右上白底红字 `×` |
 | 频次 | 关掉后 `ttlHours: 6` 内不再弹；`pages` 控制出现在哪些页面 |
 
-> 弹窗只宣传首页「3折专区」（CTA 直接跳 `/#deals`），不暗示全站 3 折。改口径只动 `promoModal` 的 `badge / headline / heroTitle / ribbon / script / cta` 六个字段。
+> 弹窗只宣传首页「70% 专区」（CTA 直接跳 `/#deals-70`），不暗示全站折扣。改口径只动 `promoModal` 的 `badge / headline / heroTitle / ribbon / script / cta` 六个字段。
 
 响应式：桌面居中卡片 `min(94vw, 520px)`；≤480px 变成底部抽屉（`border-radius: 18px 18px 0 0`，`max-height: 92dvh`），字号用 `clamp()` 连续缩放，CTA 与倒计时始终在首屏内。
 
@@ -167,122 +167,109 @@ LM.pixel.reset()         // 清掉去重记录
 > 只做浏览器侧去重：清缓存 / 无痕 / 换浏览器会重新计一次。要真正挡住需服务端（KV/D1）记 key。
 > 不带 `value/currency` 时，FB「事件管理」会把 Purchase 标为"缺少价值参数"——事件照常计入转化，只是广告优化用不上金额。
 
-## 3折专区（首页人工精选轨道）
+## 70% 专区（首页唯一推广轨道，36 款）
 
-首页主视觉下面第一块就是它（`#deals`，类名 `.lm-deals`），内容完全来自 `data/deals.json`，商品来源是**你给的源站链接**。
+首页主视觉下面第一块就是它（`#deals-70`，类名 `.lm-sec.lm-deals.lm-deals--70`），内容完全来自 `data/deals70.json`。
+
+> **2026-12-13 合并**：原「3折专区（付 30%）」与「5折专区（付 50%）」两个轨道已撤销，商品全部并入本专区，**统一按 `rate=0.7`（付 70%，即 -30%）定价**。`deals.txt` / `deals50.txt` 保留为历史存档，不再参与构建；`data/deals.json` / `data/deals50.json` 已删除（访问返回 404）。
 
 | 组成 | 说明 |
 |---|---|
-| 标题 | `Deal 3 Chấm — Giảm Đến 70%`（「三折」的越南语说法，配 `-70%` 橙色角标） |
-| 副标题 | `Chỉ còn 30% giá gốc · số lượng có hạn, nhanh tay kẻo lỡ` |
-| 卡片 | 与全站同一套 `LM.card()`：真图、真名、3 折价 + 划线标价（全站唯一打折的一批）、星级、评价数、加购、可点进商品详情 |
-| 顺序 | 完全按 `deals.txt` 里的行序（不是按销量/评分重排） |
-| 空态 | `deals.txt` 为空 → 整块不渲染（不会留个空壳） |
+| 标题 | `Deal 7 Chấm — Giảm 30%`（「七折」的越南语说法，配 `-30%` 橙色角标） |
+| 副标题 | `Chỉ còn 70% giá gốc · số lượng có hạn, nhanh tay kẻo lỡ` |
+| 卡片 | 与全站同一套 `LM.card()`：真图、真名、7 折价 + 划线标价（全站唯一打折的一批）、星级、评价数、加购、可点进商品详情 |
+| 顺序 | 完全按 `deals70.txt` 里的行序（不是按销量/评分重排） |
+| 空态 | `deals70.txt` 为空 → 整块不渲染 |
 
-### 换商品 / 加商品（三步）
-
-```bash
-# 1) 把源站商品链接一行一个贴进 deals.txt（顺序即展示顺序）
-#    https://www.lottemart.vn/vi-nsg/product/<url_key>-p8602
-#    只写 id（8602）也行
-powershell -ExecutionPolicy Bypass -File scripts/fetch-deals.ps1   # 抓源站详情（已在库里的商品会自动 skip）
-node scripts/import-deals.mjs                                     # 生成 data/deals.json，并把新商品并进 data/p 与 data/search.json
-npm run build
-```
-
-`import-deals.mjs` 做的事：
-
-- 清单里**已在 14,732 商品库**里的 → 直接按 `deals.txt` 顺序排进专区（不重抓，秒完成）；
-- 清单里**不在库**的 → 用 `raw/deals/<id>.json` 生成卡片 + 详情分片 + 搜索条目，商品页/加购/搜索全部可用；
-- 价格口径：**专区是唯一打折的一批**，`p = 标价 × 0.3`；其余商品一律 `p = 标价`（源站价）。
-- 评价：抓到 `raw/deals/reviews-<id>.json` 就写进 `data/reviews/` 分片，商品页「Đánh giá」选项卡显示真实评论。
-
-> 抓取仍然走 PowerShell/.NET（源站 CloudFront WAF 拦 OpenSSL 指纹，Node/curl 直接 403）。
-
-**当前清单（16 个，顺序即展示顺序）**
-
-| # | 商品 | 源站标价 | 售价（3 折） |
-|---|---|---|---|
-| 1 | Trứng Gà Tươi 365 Fresh 60G Hộp 30（鸡蛋） | 91.900 | 27.600 |
-| 2 | Thịt Ba Chỉ Heo Thái Mỏng 700G（五花肉片） | 139.000 | 41.700 |
-| 3 | Lạp Xưởng Tươi Đức Việt 500G（香肠） | 129.900 | 39.000 |
-| 4 | Bánh Xếp bibigo 365 Hải Sản 250G（饺子） | 86.900 | 26.100 |
-| 5 | Thanh Cua Surimi Mayumi Hộp 250G（蟹肉棒） | 76.900 | 23.100 |
-| 6 | Kim Chi Cải Thảo Cây bibigo 500G（泡菜） | 47.900 | 14.400 |
-| 7 | Khoai Tây Sợi Thẳng Farm Best 1kg（薯条） | 81.500 | 24.500 |
-| 8 | Xúc Xích Đức Le Gourmet 500G（德国香肠） | 103.000 | 30.900 |
-| 9 | Gạo Lúa Mới Meizan 5kg（大米） | 184.900 | 55.500 |
-| 10 | Mì Koreno Jumbo Vị Nấm 1kg（方便面） | 93.500 | 28.100 |
-| 11 | Mì Xào Khô Indomie Goreng 80G（方便面） | 5.800 | 1.700 |
-| 12 | Mực Tẩm Gia Vị Bento 18G（鱿鱼小吃） | 28.500 | 8.600 |
-| 13 | Thùng 24 Hộp Sữa Meadow Fresh Canxi Ít Béo 200ml（奶） | 472.000 | 141.600 |
-| 14 | Sữa Thanh Trùng Meiji Không Lactose 946ml（无乳糖奶） | 90.900 | 27.300 |
-| 15 | Sữa Yến Mạch TH True Oat Lốc 4 × 180ml（燕麦奶） | 49.500 | 14.900 |
-| 16 | Sữa Chua Hy Lạp Farmers Union Không Béo 500G（希腊酸奶） | 154.900 | 46.500 |
-
-> 原先在 3 折清单里的 **三文鱼（1696）** 与 **鸡米花（67116）** 已移入「7折专区」，按 -30% 定价；
-> 两款在 `deals.txt` 里保留为注释行（可随时取消注释搬回来），**一款商品同时只属于一个专区**，避免同款两个价。
-
-> 用到 `vi-bdh` 店铺抓的有 4 款（鸡蛋 / 蟹肉棒 / 薯条 / 牛奶）—— 那几款在 `vi_nsg` 主店里没有，`vi_bdh`（越南语 BDH 店）能拿到越南语名称与价格。
-
-> 店铺切换：抓取脚本按链接段决定 API（`/vi-bdh/` → `vi_bdh`、`/vi-nsg/` → `vi_nsg`、`/en-bdh/` → `en_bdh`），
-> 顺序是「链接里的店铺 → vi_bdh → vi_nsg → en_bdh」，某一档 404 就自动往下一档试；`vi_bdh` 能给出越南语名称，比英文店好。
-
-
-## 5折专区 / 7折专区（同一套流水线，只换三个东西）
-
-| 专区 | 清单文件 | 产物 | 折扣率 | 首页区块 id |
-|---|---|---|---|---|
-| 5折（Deal 5 Chấm — Giảm 50%） | `deals50.txt` | `data/deals50.json` | `0.5` | `#deals-50` |
-| 7折（Deal 7 Chấm — Giảm 30%） | `deals70.txt` | `data/deals70.json` | `0.7` | `#deals-70` |
-
-三块都由 `site/assets/home.js` 的 `dealsHtml()` 渲染（`dealsHtml(deals50,'50')` / `dealsHtml(deals70,'70')`），标题与副标题**完全来自 json**，改文案不用碰 JS。
+### 换商品 / 加商品
 
 ```bash
-# 库里没有的商品先抓源站（已在库的会自动跳过）
-powershell -ExecutionPolicy Bypass -File scripts/fetch-deals.ps1 -List deals70.txt -SkipCatalog
-node scripts/import-deals.mjs --list=deals70.txt --out=deals70.json --rate=0.7 \
-     --title="Deal 7 Chấm — Giảm 30%" --subtitle="Chỉ còn 70% giá gốc · số lượng có hạn, nhanh tay kẻo lỡ"
+# 1) 把源站商品链接一行一个贴进 deals70.txt（顺序即展示顺序），只写 id 也行
+powershell -ExecutionPolicy Bypass -File scripts/fetch-deals.ps1 -List deals70.txt -SkipCatalog  # 库里已有的自动跳过
+node scripts/import-deals.mjs --list=deals70.txt --out=deals70.json --rate=0.7
 node scripts/discount-deals.mjs --list=deals70.txt --rate=0.7   # 按 id 在 data/ 全域同步售价
 node scripts/build.mjs
 ```
 
-> **归属规则（一款商品只属于一个专区）**：同款若同时出现在两个清单里，会出现「两个价」，所以归属必须唯一。
-> 原先同时挂在 3 折与 7 折的 **三文鱼（1696）** 与 **鸡米花（67116）** 已按需求**移到 7 折**：从 `deals.txt` 里改成注释行、按 `0.7` 定价。
-> 搬回去只需：取消那两行注释 + `node scripts/discount-deals.mjs --list=deals.txt --rate=0.3`（3 折同步要**晚于** 7 折同步跑）。
-> `scripts/verify-contract.mjs` 有断言守着「两个清单不能有交集」，交集一旦出现会直接报错。
+`import-deals.mjs` 做的事：
 
-**5折专区清单（9 款，顺序即展示顺序）**
+- 清单里**已在 14,732 商品库**里的 → 直接按顺序排进专区（不重抓，秒完成）；
+- 清单里**不在库**的 → 用 `raw/deals/<id>.json` 生成卡片 + 详情分片 + 搜索条目，商品页/加购/搜索全部可用；
+- 价格口径：**专区是唯一打折的一批**，`p = 标价 × 0.7`；其余商品一律 `p = 标价`（源站价）。
+- 评价：抓到 `raw/deals/reviews-<id>.json` 就写进 `data/reviews/` 分片，商品页「Đánh giá」选项卡显示真实评论。
 
-| # | 商品 | 源站标价 | 售价（5 折） |
+> 抓取仍然走 PowerShell/.NET（源站 CloudFront WAF 拦 OpenSSL 指纹，Node/curl 直接 403）。
+
+**⚠ 改折扣率的连带影响**：`rate` 一改，专区**全部 36 款**一起变。想把整块改成别的档位（例如付 30% = -70%）：
+
+```bash
+node scripts/import-deals.mjs --list=deals70.txt --out=deals70.json --rate=0.3 \
+     --title="Deal 3 Chấm — Giảm Đến 70%" --subtitle="Chỉ còn 30% giá gốc · số lượng có hạn"
+node scripts/discount-deals.mjs --list=deals70.txt --rate=0.3
+node scripts/build.mjs
+```
+
+**当前清单（36 个，顺序即展示顺序）**
+
+| # | 商品 | 源站标价 | 售价（7 折） |
 |---|---|---|---|
-| 1 | Nước Xả Vải Downy Hương Nắng Mai 4L（柔顺剂） | 316.900 | 158.500 |
-| 2 | Nước Xả Downy Hương Tinh Khôi 3.8L（柔顺剂） | 316.000 | 158.000 |
-| 3 | Sữa Yến Mạch Oatside Truyền Thống 1L（燕麦奶） | 49.900 | 25.000 |
-| 4 | Bánh Bouchee LOTTE CHOCOLAT 324G（巧克力饼干） | 53.500 | 26.800 |
-| 5 | Kiwi Vàng Zespri New Zealand 520G（金奇异果） | 129.480 | 64.700 |
-| 6 | Cherry Úc 300G Size 26-28mm（澳洲车厘子） | 239.700 | 119.900 |
-| 7 | Táo Envy New Zealand Túi 6-7 Trái（Envy 苹果） | 199.000 | 99.500 |
-| 8 | Lốc 4 Hũ Sữa Chua Ăn Vinamilk Ít Đường 100G（酸奶） | 26.900 | 13.500 |
-| 9 | Lốc 5 Gói Mì Trộn Samyang Tương Tàu & Dầu Ô Liu 140G（三养拌面） | 154.900 | 77.500 |
+| 1 | Viên Vị Tôm Đức Việt 500G | 49.900 | 34.900 |
+| 2 | Chảo Chống Dính Elmich EL-5973SK20 Size 20cm | 319.900 | 223.900 |
+| 3 | Gạo Thơm Đặc Sản Neptune ST25 Plus Lúa Tôm 5kg | 247.900 | 173.500 |
+| 4 | Dầu Gội Dove UV Repair And Glow 600G | 223.900 | 156.700 |
+| 5 | Sữa Tươi Tiệt Trùng Hương Chuối Binggrae Lốc 6 Hộp 200Ml | 119.400 | 83.600 |
+| 6 | Sữa Đậu Đen Óc Chó Hạnh Nhân Hàn Quốc Lốc 3 × 190ml | 53.700 | 37.600 |
+| 7 | Gà Karaage CP Chiên Giòn 300G | 62.900 | 44.000 |
+| 8 | Gà Popcorn CP Chiên Giòn 300G | 55.900 | 39.100 |
+| 9 | Xúc Xích Heo Schau Essen NH Foods 500G | 125.000 | 87.500 |
+| 10 | Cá Hồi Na Uy Phi Lê Tươi Không Da 300G | 200.700 | 140.500 |
+| 11 | Cồi Sò Điệp Nhật Vân 400G | 129.000 | 90.300 |
+| 12 | Nước Xả Vải Downy Hương Nắng Mai 4L | 316.900 | 221.800 |
+| 13 | Nước Xả Downy Hương Tinh Khôi 3.8L | 316.000 | 221.200 |
+| 14 | Sữa Yến Mạch Oatside Truyền Thống 1L | 49.900 | 34.900 |
+| 15 | Bánh Bouchee LOTTE CHOCOLAT 324G (12 Gói) | 53.500 | 37.500 |
+| 16 | Kiwi Vàng Zespri New Zealand 520G | 129.480 | 90.600 |
+| 17 | Cherry Úc 300G (Size 26-28mm) | 239.700 | 167.800 |
+| 18 | Táo Envy New Zealand Túi 6-7 Trái | 199.000 | 139.300 |
+| 19 | Lốc 4 Hũ Sữa Chua Ăn Vinamilk Ít Đường 100G | 26.900 | 18.800 |
+| 20 | Lốc 5 Gói Mì Trộn Samyang Tương Tàu & Dầu Ô Liu 140G | 154.900 | 108.400 |
+| 21 | Trứng Gà Tươi 365 Fresh Size 60G Hộp 30 Trái | 91.900 | 64.300 |
+| 22 | Thịt Ba Chỉ Heo Thái Mỏng 365 Fresh 700G | 139.000 | 97.300 |
+| 23 | Lạp Xưởng Tươi Đức Việt 500G | 129.900 | 90.900 |
+| 24 | Bánh Xếp bibigo Kiểu Hàn Quốc 365 Hải Sản 250G × 2 | 86.900 | 60.800 |
+| 25 | Thanh Cua Surimi Mayumi Hộp 250G | 76.900 | 53.800 |
+| 26 | Kim Chi Cải Thảo Cây bibigo 500G | 47.900 | 33.500 |
+| 27 | Khoai Tây Sợi Thẳng Farm Best 1kg | 81.500 | 57.100 |
+| 28 | Xúc Xích Đức Le Gourmet Gói 500G | 103.000 | 72.100 |
+| 29 | Gạo Lúa Mới Meizan 5kg | 184.900 | 129.400 |
+| 30 | Mì Ăn Liền Koreno Jumbo Vị Nấm 1kg | 93.500 | 65.400 |
+| 31 | Mì Xào Khô Indomie Goreng Vị Sườn 80G | 5.800 | 4.100 |
+| 32 | Mực Tẩm Gia Vị Bento Vị Truyền Thống 18G | 28.500 | 20.000 |
+| 33 | Thùng 24 Hộp Sữa Tiệt Trùng Meadow Fresh 200ml | 472.000 | 330.400 |
+| 34 | Sữa Thanh Trùng Meiji Không Lactose 946ml | 90.900 | 63.600 |
+| 35 | Sữa Yến Mạch TH True Oat Lốc 4 × 180ml | 49.500 | 34.700 |
+| 36 | Sữa Chua Ăn Kiểu Hy Lạp Farmers Union 500G | 154.900 | 108.400 |
 
-**7折专区清单（11 款，顺序即展示顺序）**
+> 其中 `239569`（Dove 洗发水）与 `69153`（Binggrae 香蕉奶）**不在 14,732 商品库里**，是从源站抓进 `raw/deals/` 后并入数据层的；其余 34 款已在库，`-SkipCatalog` 会直接跳过抓取。
 
-| # | 商品 | 源站标价 | 售价 |
-|---|---|---|---|
-| 1 | Viên Vị Tôm Đức Việt 500G（虾味丸） | 49.900 | 34.900 |
-| 2 | Chảo Chống Dính Elmich EL-5973SK20 20cm（不粘锅） | 319.900 | 223.900 |
-| 3 | Gạo Thơm Đặc Sản Neptune ST25 Plus Lúa Tôm 5kg（ST25 大米） | 247.900 | 173.500 |
-| 4 | Dầu Gội Dove UV Repair & Glow 600G（洗发水） | 223.900 | 156.700 |
-| 5 | Sữa Tiệt Trùng Hương Chuối Binggrae Lốc 6 × 200ml（香蕉奶） | 119.400 | 83.600 |
-| 6 | Lốc 3 Hộp Sữa Đậu Đen Óc Chó Hạnh Nhân 190ml（黑豆核桃奶） | 53.700 | 37.600 |
-| 7 | Gà Karaage CP Chiên Giòn 300G（唐扬鸡块） | 62.900 | 44.000 |
-| 8 | Gà Popcorn CP Chiên Giòn 300G（鸡米花，**由 3 折移入**） | 55.900 | 39.100 |
-| 9 | Xúc Xích Heo Schau Essen NH Foods 500G（香肠） | 125.000 | 87.500 |
-| 10 | Cá Hồi Na Uy Phi Lê Không Da 300G（三文鱼，**由 3 折移入**） | 200.700 | 140.500 |
-| 11 | Cồi Sò Điệp Nhật Vân 400G（扇贝） | 129.000 | 90.300 |
+## 爬虫可见性：SSR 注入 + 结构化数据（2026-12-13 加）
 
-> 7 折这 11 款里 `239569`（Dove）与 `69153`（Binggrae 香蕉奶）**不在 14,732 商品库里**，是从源站抓进 `raw/deals/` 后再并进数据层的；其余 9 款已在库，`-SkipCatalog` 会直接跳过抓取。
+前端是**纯 JS 渲染**（HTML 里 `<body>` 只有三个空 div），而 `facebookexternalhit`、AI 抓取器、部分审核爬虫**不执行 JS** —— 它们看到的是空白页、0 张图片。这会让分享预览无缩略图、AI 抄不到文案、审核判定"落地页无内容"。修法是在 HTML 层面把内容补回去：
+
+| 位置 | 做法 | 实现 |
+|---|---|---|
+| 首页 | **构建期注入**：读 `data/home.json` + `data/deals70.json`，把 title / description / OG 全套 / JSON-LD(`ItemList`) / 首屏 12 个商品名+价格写进 `dist/index.html` | `scripts/build.mjs` |
+| 商品页（14,732 个） | **边缘 SSR**：Functions 读 `data/p/<id%100>.json`，注入 title / OG / `product:price:amount` / JSON-LD(`Product`+`Offer`+`AggregateRating`) / 首屏 H1+价格+主图 | `functions/vi-nsg/product/[[path]].js` |
+| 全站 | `sitemap.xml`（索引）+ `sitemap-1..N.xml` 分片（每片 1000 URL，当前 15,139 个）+ `robots.txt` 的 `Sitemap:` 行 | `scripts/build.mjs` |
+
+注入的 DOM 都带 `lm-ssr` 前缀，JS 跑完会整块覆盖 `.lm-main`，**用户看到的画面与之前完全一致**。本地 `scripts/serve.mjs` 已改为**直接加载 `functions/` 下的真实代码**（不再硬编码等价实现），所以本地验证与线上同源。
+
+自测方法（不执行 JS 看真实内容）：
+
+```powershell
+curl.exe -s https://你的域名/vi-nsg/product/<url_key>-p<id> | Select-Object -First 40
+# 或浏览器里 Ctrl+U 看源码；或禁用 JavaScript 后刷新（现在不再是白屏）
+```
 
 
 ## 价格口径（全站唯一）
@@ -295,7 +282,7 @@ node scripts/build.mjs
 
 - 唯一实现：`site/assets/app.js` 的 `LM.pricing()`（`LM.priceOf` / `LM.listOf` 兼容卡片短字段 `p` / `l`）。
 - 数据侧：`data/` 里 `p`（卡片售价）已全部对齐到 `l`（原价），`price` 对齐到 `list`；改价用 `node scripts/reprice.mjs`。
-- 打折只有三个专区那 36 个条目、且**一款只属于一个专区**：3 折 16 款（`node scripts/discount-deals.mjs --rate=0.3`）、5 折 9 款（`--list=deals50.txt --rate=0.5`）、7 折 11 款（`--list=deals70.txt --rate=0.7`）—— 按 id 把 `data/` 里所有出现的位置一起改，卡片/详情/搜索价格处处一致；若真的出现跨专区同款，**折扣更深的那个必须最后跑**（否则会被浅折扣覆盖）；`off` 为 0 的商品自动不显示划线价与角标。
+- 打折只有「70% 专区」那 36 个条目：`node scripts/discount-deals.mjs --list=deals70.txt --rate=0.7` —— 按 id 把 `data/` 里所有出现的位置一起改，卡片/详情/搜索价格处处一致；`off` 为 0 的商品自动不显示划线价与角标。**一款商品只属于这个专区**，不存在跨专区价格冲突。
 - 要整体打折：`site/assets/config.js` 的 `discountRate` 改成 `0.6`/`0.3` + `node scripts/reprice.mjs --rate=0.6`。
 - 四处同源：`#bp-total[data-amount]` == `window.__BP_CART__.total` == `/api/cart.total` == `/api/checkout.amount`，全部是 **₫ 整数**（VND 无小数位，`currency: "VND"`）。
 
@@ -333,7 +320,7 @@ node scripts/build.mjs
 │  ├─ p/<id % 100>.json       # 商品详情分片（图集 / 描述 / 属性 / 库存）
 │  ├─ reviews/<id % 100>.json # 评价（真实优先，缺失用确定性生成）
 │  ├─ home.json  search.json  meta.json
-│  ├─ deals.json              # 首页 3折专区（ids + 卡片，顺序 = deals.txt）
+│  ├─ deals70.json            # 首页 70% 专区（ids + 卡片，顺序 = deals70.txt）
 ├─ functions/                 # Cloudflare Pages Functions
 │  ├─ _middleware.js          # 全站 CSP/安全头（Functions 不吃 _headers）
 │  ├─ api/cart.js             # GET  /api/cart
@@ -352,9 +339,9 @@ node scripts/build.mjs
 │  ├─ verify-contract.mjs     # 契约自检 119 项
 │  ├─ e2e.mjs                 # 真浏览器端到端 86 项
 │  ├─ shots.mjs               # 生成 preview/*.png
-│  ├─ reprice.mjs             # 改价：按 --rate 重算全站售价（默认 0.3 = 3 折）
-│  ├─ fetch-deals.ps1         # 3折专区：按 deals.txt 抓源站单品详情
-│  └─ import-deals.mjs        # 3折专区：生成 data/deals.json 并并进数据层
+│  ├─ reprice.mjs             # 改价：按 --rate 重算全站售价（默认 0.3）
+│  ├─ fetch-deals.ps1         # 专区：按 deals70.txt 抓源站单品详情
+│  └─ import-deals.mjs        # 专区：生成 data/deals70.json 并并进数据层
 ├─ raw/                       # 抓取原件（.gitignore，不入库）
 ├─ dist/                      # 构建输出（.gitignore，不入库）
 ├─ wrangler.toml  package.json  .nvmrc
@@ -379,9 +366,9 @@ npm run clean     # 删掉 dist/
 node scripts/reprice.mjs            # 直接把 data/ 里售价对齐到原价
 node scripts/reprice.mjs --dry      # 只看会改哪些文件
 
-# 3折专区（换/加商品）
-powershell -ExecutionPolicy Bypass -File scripts/fetch-deals.ps1   # 按 deals.txt 抓源站商品
-node scripts/import-deals.mjs                                     # 生成 data/deals.json
+# 70% 专区（换/加商品）
+powershell -ExecutionPolicy Bypass -File scripts/fetch-deals.ps1 -List deals70.txt   # 按 deals70.txt 抓源站商品
+node scripts/import-deals.mjs --list=deals70.txt --rate=0.7        # 生成 data/deals70.json
 
 # 数据流水线（只有换数据时才需要）
 npm run fetch -- -Only catprod   # 抓全量商品（按类目并集）
