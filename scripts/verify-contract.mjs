@@ -241,6 +241,14 @@ const main = async () => {
   ok('首页有 og:image', /property="og:image"\s+content="[^"]+"/i.test(idxHome));
   ok('首页有 og:description', /property="og:description"/i.test(idxHome));
   ok('首页有 canonical', /rel="canonical"/i.test(idxHome));
+  {
+    const canon = (idxHome.match(/rel="canonical"\s+href="([^"]+)"/i) || [])[1] || '';
+    const ogu = (idxHome.match(/property="og:url"\s+content="([^"]+)"/i) || [])[1] || '';
+    ok('canonical 是正式域名（不是 pages.dev 预览域）', /^https:\/\//.test(canon) && !/pages\.dev$/.test(canon.replace(/\/$/, '')), canon);
+    ok('og:url 与 canonical 同域', canon && ogu && new URL(canon).host === new URL(ogu).host, `${canon} / ${ogu}`);
+    const smIdx = (await head('/sitemap.xml')).text;
+    ok('sitemap 里不含 pages.dev 预览域', !/pages\.dev/.test(smIdx), new URL(canon).host);
+  }
   ok('首页有 JSON-LD', /application\/ld\+json/.test(idxHome));
   ok('首页静态 HTML 里有真实商品文本（无需 JS）', /lm-ssr-list/.test(idxHome) && /₫/.test(idxHome));
   ok('首页静态 HTML 里商品名来自 deals70', (d70.items || []).some((x) => idxHome.includes(String(x.n).slice(0, 20))));

@@ -17,6 +17,19 @@ import { execSync } from 'node:child_process';
 const ROOT = path.resolve(import.meta.dirname, '..');
 const DIST = path.join(ROOT, 'dist');
 
+/* 站点对外域名：canonical / og:url / sitemap 都用它。
+ * 优先级：环境变量 SITE_ORIGIN > wrangler.toml 的 SITE_ORIGIN > 默认 lottemart.cfd
+ * 换域名时只改这一处（或部署时设 SITE_ORIGIN），不要写死在页面里。 */
+const SITE_ORIGIN = (() => {
+  if (process.env.SITE_ORIGIN) return String(process.env.SITE_ORIGIN).replace(/\/+$/, '');
+  try {
+    const wr = fs.readFileSync(path.join(ROOT, 'wrangler.toml'), 'utf8');
+    const m = wr.match(/^\s*SITE_ORIGIN\s*=\s*"([^"]+)"/m);
+    if (m) return m[1].replace(/\/+$/, '');
+  } catch (e) {}
+  return 'https://lottemart.cfd';
+})();
+
 const log = (...a) => console.log('[build]', ...a);
 
 const rmrf = (p) => fs.rmSync(p, { recursive: true, force: true });
@@ -110,7 +123,7 @@ const main = () => {
   const cIdx = path.join(DIST, 'index.html');
   if (fs.existsSync(cIdx) && (deals70.items || []).length) {
     let h = fs.readFileSync(cIdx, 'utf8');
-    const origin = 'https://lottemart-vn.pages.dev';
+    const origin = SITE_ORIGIN;
     const title = 'LOTTE Mart Việt Nam — Đi chợ online, giao nhanh 2 giờ';
     const desc =
       `Deal 7 Chấm — Giảm 30%: ${items
@@ -170,7 +183,7 @@ const main = () => {
    * sitemap：静态页 + 类目 + 商品（分片，每片 1000，避免超大文件）
    * ====================================================================== */
   {
-    const SITE = 'https://lottemart-vn.pages.dev';
+    const SITE = SITE_ORIGIN;
     const search = readDistJson('search.json', []);
     const menu = readDistJson('menu.json', {});
     const urls = [];
@@ -249,6 +262,7 @@ const main = () => {
     commit,
     builtAt: new Date().toISOString(),
     files,
+    siteOrigin: SITE_ORIGIN,
     features: {
       safePage: false,
       cloak: false,
