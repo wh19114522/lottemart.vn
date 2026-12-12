@@ -252,6 +252,33 @@ node scripts/build.mjs
 
 > 其中 `239569`（Dove 洗发水）与 `69153`（Binggrae 香蕉奶）**不在 14,732 商品库里**，是从源站抓进 `raw/deals/` 后并入数据层的；其余 34 款已在库，`-SkipCatalog` 会直接跳过抓取。
 
+## 图片域名策略（2026-12-13 源站加防护后改）
+
+**事件**：2026-12-13 起 `www.lottemart.vn` 挂上 **Imperva Incapsula**，非越南出口 IP 直接 403
+（`Request unsuccessful. Incapsula incident ID: ...`），**连商品页本身都 403**，全站商品图、横幅、主视觉全部打不开。
+同一路径在 `cdn.lottemart.vn` 仍返回 `200`（实测 30/30 抽样全覆盖，300x300 与 0x0 两种 cache 都通）。
+
+**现在的三层策略**：
+
+| 层 | 做法 | 位置 |
+|---|---|---|
+| ① 数据层 | `data/` 里 74,387 处 `https://www.lottemart.vn/` → `https://cdn.lottemart.vn/`（**只换 `/media/` 图片路径**；`/vi-nsg/` 等页面链接保持 www，5,418 处未动） | `_recon/fix-img-host.mjs` 一次性脚本 |
+| ② 前端 | `LM.img()` 把任何 `www.lottemart.vn` 归一化成 `cdn.lottemart.vn`；`IMG_BASE`、类目横幅、首页 `preconnect`、JSON-LD `image` 全部指向 cdn | `site/assets/app.js` / `category.js` / `index.html` / `scripts/build.mjs` |
+| ③ 兜底 | 新增同源代理 `/img/<path>`：先取 cdn、失败再取 www、`cf` 边缘缓存 7 天；物体取不到时返回 1×1 透明 WebP（不留破图图标）。前端在 `img` 的 **error 事件（捕获阶段，error 不冒泡）**里自动把 cdn 地址切成 `/img/` | `functions/img/[[path]].js` + `app.js` |
+
+**换图床/域名时改哪里**：只想换 CDN 主机 → 改 `app.js` 的 `IMG_BASE` 与 `functions/img/[[path]].js` 的 `HOSTS`；
+批量改数据 → 跑 `_recon/fix-img-host.mjs`。
+
+**自测**（真浏览器数图，只读、不下单）：
+
+```powershell
+node _recon/img-probe.mjs https://lottemart.cfd
+# 2026-12-13 实测：首页 376/376、商品页 24/24、类目页 55/55、搜索页 30/30、购物车 6/6，失败 0
+```
+
+**注意**：`cdn.lottemart.vn` 不是我们的资产，随时可能一起加防护。真被封时 `/img/` 代理也会一起失效，
+那时唯一出路是把图片**落地到自己域**（下载后随站点发布，或放 R2/自有对象存储），`IMG_BASE` 指向自己的桶即可。
+
 ## 爬虫可见性：SSR 注入 + 结构化数据（2026-12-13 加）
 
 前端是**纯 JS 渲染**（HTML 里 `<body>` 只有三个空 div），而 `facebookexternalhit`、AI 抓取器、部分审核爬虫**不执行 JS** —— 它们看到的是空白页、0 张图片。这会让分享预览无缩略图、AI 抄不到文案、审核判定"落地页无内容"。修法是在 HTML 层面把内容补回去：
