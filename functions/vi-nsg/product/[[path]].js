@@ -33,8 +33,13 @@ export async function onRequest({ env, request }) {
 
   const name = String(p.name || '');
   const desc = String(p.shortDescription || p.description || name).slice(0, 160);
-  const gallery = (p.gallery || []).filter(Boolean);
-  const abs = (u) => (u && /^https?:/i.test(u) ? u : new URL(u || '/assets/promo-hero.jpg', url.origin).href);
+  const gallery = (p.gallery || []).filter(Boolean).map((u) =>
+    String(u).replace(/^https?:\/\/www\.lottemart\.vn\//i, 'https://cdn.lottemart.vn/')
+  );
+  const abs = (u) => {
+    const s = String(u || '').replace(/^https?:\/\/www\.lottemart\.vn\//i, 'https://cdn.lottemart.vn/');
+    return /^https?:/i.test(s) ? s : new URL(s || '/assets/promo-hero.jpg', url.origin).href;
+  };
   const img = abs(gallery[0] || p.img || '/assets/promo-hero.jpg');
   const price = Number(p.price) || 0;
   const list = Number(p.list) || price;

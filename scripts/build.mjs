@@ -144,7 +144,7 @@ const main = () => {
           '@type': 'Product',
           name: x.n,
           url: `${origin}${x.u}`,
-          image: x.im ? `https://www.lottemart.vn/media/catalog/product/cache/300x300/${x.im}` : undefined,
+          image: x.im ? `https://cdn.lottemart.vn/media/catalog/product/cache/300x300/${x.im}` : undefined,
           offers: { '@type': 'Offer', price: String(x.p), priceCurrency: 'VND' },
         },
       })),

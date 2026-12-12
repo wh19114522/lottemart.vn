@@ -272,6 +272,25 @@ const serve = async (req, res) => {
   }
   if (p === '/api/bp/verify') return sendJson(res, { ok: false, reason: 'disabled' });
 
+  // ---- 图片兜底代理：跑真实的 functions/img/[[path]].js ----
+  if (p.startsWith('/img/')) {
+    try {
+      const mod = await loadFn('functions/img/[[path]].js');
+      const r = await mod.onRequest({ request: new Request(url.href, { method: 'GET', headers: req.headers }) });
+      const buf = Buffer.from(await r.arrayBuffer());
+      res.writeHead(r.status, {
+        ...baseHeaders(),
+        'Content-Type': r.headers.get('Content-Type') || 'image/webp',
+        'Cache-Control': r.headers.get('Cache-Control') || 'public, max-age=3600',
+        'X-Img-Source': r.headers.get('X-Img-Source') || '',
+      });
+      return res.end(buf);
+    } catch (e) {
+      console.error('[serve] /img 代理失败:', e && e.message);
+      return send(res, 404, 'not found');
+    }
+  }
+
   // ---- 商品页：跑真实的 functions/vi-nsg/product/[[path]].js（SSR 注入），失败才回落静态 ----
   if (/^\/vi-nsg\/product\//.test(p)) {
     try {

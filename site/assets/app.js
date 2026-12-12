@@ -15,8 +15,30 @@
   const FAV_KEY = 'lm_fav';
 
   /* 图片：data 里存的是瘦身后相对路径，这里补回 CDN 前缀 */
-  const IMG_BASE = 'https://www.lottemart.vn/media/catalog/product/cache/300x300/';
-  LM.img = (v) => (!v ? '' : /^https?:/i.test(String(v)) ? String(v) : IMG_BASE + String(v));
+  /* 图片源站：www.lottemart.vn 在 Imperva 后面会按 IP 直接 403，cdn.lottemart.vn 同路径 200 */
+  const IMG_BASE = 'https://cdn.lottemart.vn/media/catalog/product/cache/300x300/';
+  LM.img = (v) => {
+    if (!v) return '';
+    const s = String(v).replace(/^https?:\/\/www\.lottemart\.vn\//i, 'https://cdn.lottemart.vn/');
+    return /^https?:/i.test(s) ? s : IMG_BASE + s;
+  };
+
+  /* 图片兜底：cdn.lottemart.vn 直连失败（源站可能随时加防护）→ 自动切同源 /img/ 代理。
+     error 事件不冒泡，必须用捕获阶段监听。 */
+  document.addEventListener(
+    'error',
+    (e) => {
+      const el = e.target;
+      if (!el || el.tagName !== 'IMG') return;
+      const src = el.getAttribute('src') || '';
+      if (el.dataset.imgFallback || src.startsWith('/img/')) return;
+      const m = src.match(/^https?:\/\/cdn\.lottemart\.vn\/(.+)$/i) || src.match(/^https?:\/\/www\.lottemart\.vn\/(.+)$/i);
+      if (!m) return;
+      el.dataset.imgFallback = '1';
+      el.setAttribute('src', '/img/' + m[1]);
+    },
+    true
+  );
 
   /* ---------------------------------------------------------------- 金额 */
   const nf = new Intl.NumberFormat('vi-VN');

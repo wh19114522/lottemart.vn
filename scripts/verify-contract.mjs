@@ -262,6 +262,22 @@ const main = async () => {
   ok('商品页有 JSON-LD Product', /"@type"\s*:\s*"Product"/.test(phtml), demoId);
   ok('商品页有 product:price:amount', /property="product:price:amount"/.test(phtml));
 
+  {
+    const sjson = (await head('/data/search.json')).text;
+    const wwwImg = (sjson.match(/https:\/\/www\.lottemart\.vn\/media/g) || []).length;
+    const cdnImg = (sjson.match(/https:\/\/cdn\.lottemart\.vn\/media/g) || []).length;
+    ok('图片统一走 cdn（www 端被 Imperva WAF 403）', wwwImg === 0 && cdnImg > 0, `www=${wwwImg} cdn=${cdnImg}`);
+  }
+
+  {
+    const probe = '/img/media/catalog/product/cache/300x300/4/9/4987176119049-1.jpg.webp';
+    const r = await fetch(BASE + probe, { redirect: 'manual' });
+    const ct = r.headers.get('content-type') || '';
+    ok('/img 兜底代理可取图（image/*）', r.status === 200 && /^image\//i.test(ct), `status=${r.status} ct=${ct}`);
+    const bad = await fetch(BASE + '/img/secret.txt', { redirect: 'manual' });
+    ok('/img 只放行图片路径（非图片 4xx）', bad.status >= 400, `status=${bad.status}`);
+  }
+
   ok('sitemap.xml 可取', (await head('/sitemap.xml')).status === 200);
   const rbtxt = (await head('/robots.txt')).text;
   ok('robots.txt 指向 sitemap', /Sitemap:\s*https?:\/\//i.test(rbtxt), rbtxt.replace(/\s+/g, ' ').slice(0, 80));
