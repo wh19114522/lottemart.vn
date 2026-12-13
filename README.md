@@ -1,8 +1,8 @@
-# LOTTE Mart Việt Nam 克隆站（越南 LOTTE Mart 超市）
+﻿# LOTTE Mart Việt Nam 克隆站（越南 LOTTE Mart 超市）
 
 `https://www.lottemart.vn/` 的 1:1 storefront 复刻 + 全套结账链路。纯静态站（Cloudflare Pages）+ Pages Functions，
 **零运行时依赖、不需要 npm install**。商品、价格、图片、类目、评价、条款文案全部来自原站真实数据；
-**售价 = 原站标价**；**只有首页「70% 专区」（Deal 7 Chấm — Giảm 30%）那 36 款是 7 折（付 70%，-30%）**；原「3折(30%)」「5折(50%)」两个专区已于 2026-12-13 并入。
+**售价 = 原站标价**；**只有首页「70% 专区」（Deal 7 Chấm — Giảm 30%）那 36 款是 7 折（付 70%，-30%）**；原「3折(30%)」「5折(50%)」两个专区已于 2026-12-13 并入。**图片已全量落地自建 R2（`img.lottemart.cfd`），不再依赖源站域名。**
 
 ---
 
@@ -252,32 +252,78 @@ node scripts/build.mjs
 
 > 其中 `239569`（Dove 洗发水）与 `69153`（Binggrae 香蕉奶）**不在 14,732 商品库里**，是从源站抓进 `raw/deals/` 后并入数据层的；其余 34 款已在库，`-SkipCatalog` 会直接跳过抓取。
 
-## 图片域名策略（2026-12-13 源站加防护后改）
+## 图片：全量落地自建 R2（2026-12-13）
 
-**事件**：2026-12-13 起 `www.lottemart.vn` 挂上 **Imperva Incapsula**，非越南出口 IP 直接 403
-（`Request unsuccessful. Incapsula incident ID: ...`），**连商品页本身都 403**，全站商品图、横幅、主视觉全部打不开。
-同一路径在 `cdn.lottemart.vn` 仍返回 `200`（实测 30/30 抽样全覆盖，300x300 与 0x0 两种 cache 都通）。
+**起因**：2026-12-13 起 `www.lottemart.vn` 挂上 **Imperva Incapsula**，非越南出口 IP 直接 403
+（`Request unsuccessful. Incapsula incident ID: ...`），连商品页本身都 403，全站图片打不开。
 
-**现在的三层策略**：
+**结果**：全部商品图与横幅已下载、压缩、上传到**自己的 R2 桶**，从此不依赖源站任何域名。
 
-| 层 | 做法 | 位置 |
-|---|---|---|
-| ① 数据层 | `data/` 里 74,387 处 `https://www.lottemart.vn/` → `https://cdn.lottemart.vn/`（**只换 `/media/` 图片路径**；`/vi-nsg/` 等页面链接保持 www，5,418 处未动） | `_recon/fix-img-host.mjs` 一次性脚本 |
-| ② 前端 | `LM.img()` 把任何 `www.lottemart.vn` 归一化成 `cdn.lottemart.vn`；`IMG_BASE`、类目横幅、首页 `preconnect`、JSON-LD `image` 全部指向 cdn | `site/assets/app.js` / `category.js` / `index.html` / `scripts/build.mjs` |
-| ③ 兜底 | 新增同源代理 `/img/<path>`：先取 cdn、失败再取 www、`cf` 边缘缓存 7 天；物体取不到时返回 1×1 透明 WebP（不留破图图标）。前端在 `img` 的 **error 事件（捕获阶段，error 不冒泡）**里自动把 cdn 地址切成 `/img/` | `functions/img/[[path]].js` + `app.js` |
+| 项目 | 数值 |
+|---|---|
+| 唯一图数 | 36,258（去重后） |
+| R2 对象 | **50,939**（card 14,731 + gallery 36,208）+ 532 个横幅/标签/详情图 |
+| R2 体积 | **1.89 GB** |
+| 本地备份 | `F:\agent\落地页\lotte图片`（card 335MB + gallery 1.55GB + `_raw` 原件 3.59GB 可删） |
+| 对外域名 | `https://img.lottemart.cfd`（R2 自定义域） |
 
-**换图床/域名时改哪里**：只想换 CDN 主机 → 改 `app.js` 的 `IMG_BASE` 与 `functions/img/[[path]].js` 的 `HOSTS`；
-批量改数据 → 跑 `_recon/fix-img-host.mjs`。
+### 压缩规格（手机/电脑都不糊）
 
-**自测**（真浏览器数图，只读、不下单）：
+| 用途 | 尺寸 | 质量 | 平均大小 | PSNR |
+|---|---|---|---|---|
+| 卡片（首页/类目/搜索/购物车） | **600×600** | WebP q78 | 23.3 KB | **43.2 dB** |
+| 详情图集 | **800×800** | WebP q80 | 44 KB | **47.2 dB** |
 
-```powershell
-node _recon/img-probe.mjs https://lottemart.cfd
-# 2026-12-13 实测：首页 376/376、商品页 24/24、类目页 55/55、搜索页 30/30、购物车 6/6，失败 0
+> 源站原图就是 800×800（`300x300` 只是等比缩小、无裁切），所以 600 覆盖手机 DPR3（200px×3），800 是上限不降尺寸。
+> PSNR ≥ 40 dB 即肉眼无损。总下载 3,587 MB → 产出 1,890 MB（省 47%）。
+
+### 四层加载链路
+
+```
+1) 直连 https://img.lottemart.cfd/media/...        ← 主力，R2 + Cloudflare
+2) 失败 → /img/<path> 同源代理（Pages Functions）
+3) 代理回源顺序：img.lottemart.cfd → cdn.lottemart.vn → www.lottemart.vn
+4) 全失败 → 返回 1×1 透明 WebP（不留破图图标）
 ```
 
-**注意**：`cdn.lottemart.vn` 不是我们的资产，随时可能一起加防护。真被封时 `/img/` 代理也会一起失效，
-那时唯一出路是把图片**落地到自己域**（下载后随站点发布，或放 R2/自有对象存储），`IMG_BASE` 指向自己的桶即可。
+前端在 `img` 的 **error 事件（捕获阶段，error 不冒泡）** 里自动切到 `/img/`，所以就算 R2 出事也不会白图。
+
+### 关键实现位置
+
+| 位置 | 作用 |
+|---|---|
+| `site/assets/app.js` | `IMG_HOST`、`IMG_BASE`、`LM.img()` 把 `cdn`/`www` 归一化到自建域、`img` error 兜底 |
+| `site/assets/category.js` | 类目横幅域名 |
+| `site/index.html` | `preconnect` 指向自建域 |
+| `scripts/build.mjs` | 首页 JSON-LD `image` 域名 |
+| `functions/img/[[path]].js` | 兜底代理 + `HOSTS` 回源顺序 |
+| `_recon/*` | 清单/下载/压缩/上传/核对/画质（一次性工具，`_recon/` 不入库） |
+
+### 换图床或改压缩参数
+
+```bash
+# 1) 改域名（数据层，只动 /media/ 图片路径）
+node _recon/switch-img-host.mjs --from=https://img.lottemart.cfd/media/ --to=https://新域/media/
+# 2) 同步改 app.js 的 IMG_HOST、category.js 横幅、index.html preconnect、
+#    build.mjs 的 JSON-LD、functions/img/[[path]].js 的 HOSTS
+# 3) 改压缩参数：重跑 _recon/convert-images.py，再 _recon/upload-r2.mjs 上传
+```
+
+### 自测
+
+```powershell
+node _recon/count-r2.mjs                          # 桶内对象数与体积（应 50,939 / 1.89GB）
+node _recon/img-probe.mjs https://lottemart.cfd   # 真浏览器数图，要求失败 0
+```
+
+**2026-12-13 线上实测**：首页 370/376、商品页 22/22、类目页 55/55、搜索页 30/30、购物车 6/6，**失败 0**。
+
+### 仍需注意
+
+- `img.lottemart.cfd` 目前 `cf-cache-status: DYNAMIC`（R2 自定义域默认不缓存到边缘），TTFB 约 1s。
+  想更快可在 Cloudflare 加一条 **Cache Rule**：`img.lottemart.cfd/*` → Edge TTL 1 年，命中后 TTFB 会降到几十毫秒。
+- 7 张商品详情描述图（`media/description/product/cache/...`）在源站 CDN 上不存在，页面走兜底占位，占 0.03%。
+
 
 ## 爬虫可见性：SSR 注入 + 结构化数据（2026-12-13 加）
 
