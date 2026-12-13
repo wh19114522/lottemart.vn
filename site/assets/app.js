@@ -15,15 +15,16 @@
   const FAV_KEY = 'lm_fav';
 
   /* 图片：data 里存的是瘦身后相对路径，这里补回 CDN 前缀 */
-  /* 图片源站：www.lottemart.vn 在 Imperva 后面会按 IP 直接 403，cdn.lottemart.vn 同路径 200 */
-  const IMG_BASE = 'https://cdn.lottemart.vn/media/catalog/product/cache/300x300/';
+  /* 图片源：优先自建 R2 域（img.lottemart.cfd），源站 www 被 Imperva 按 IP 403，cdn 作备选 */
+  const IMG_HOST = 'https://img.lottemart.cfd';
+  const IMG_BASE = IMG_HOST + '/media/catalog/product/cache/300x300/';
   LM.img = (v) => {
     if (!v) return '';
-    const s = String(v).replace(/^https?:\/\/www\.lottemart\.vn\//i, 'https://cdn.lottemart.vn/');
+    const s = String(v).replace(/^https?:\/\/(www|cdn)\.lottemart\.vn\//i, IMG_HOST + '/');
     return /^https?:/i.test(s) ? s : IMG_BASE + s;
   };
 
-  /* 图片兜底：cdn.lottemart.vn 直连失败（源站可能随时加防护）→ 自动切同源 /img/ 代理。
+  /* 图片兜底：自建 R2 域或源站任一失败 → 自动切同源 /img/ 代理（代理内部再依次回源）。
      error 事件不冒泡，必须用捕获阶段监听。 */
   document.addEventListener(
     'error',
@@ -32,7 +33,7 @@
       if (!el || el.tagName !== 'IMG') return;
       const src = el.getAttribute('src') || '';
       if (el.dataset.imgFallback || src.startsWith('/img/')) return;
-      const m = src.match(/^https?:\/\/cdn\.lottemart\.vn\/(.+)$/i) || src.match(/^https?:\/\/www\.lottemart\.vn\/(.+)$/i);
+      const m = src.match(/^https?:\/\/(?:img\.lottemart\.cfd|cdn\.lottemart\.vn|www\.lottemart\.vn)\/(.+)$/i);
       if (!m) return;
       el.dataset.imgFallback = '1';
       el.setAttribute('src', '/img/' + m[1]);

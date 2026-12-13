@@ -1,18 +1,17 @@
 /**
- * /img/<path> —— 图片兜底代理（同源，绕开源站 WAF 的 IP/地区封锁）
+ * /img/<path> —— 图片兜底代理（同源）
  *
  * 背景：2026-12-13 起 www.lottemart.vn 挂上 Imperva Incapsula，非越南出口 IP 直接
  *       403 "Request unsuccessful"，全站商品图/横幅全挂。
- *       同一路径在 cdn.lottemart.vn 仍返回 200。
+ *       2026-12-13 起主图已落到自己的 R2（img.lottemart.cfd），这里只做兜底。
  *
- * 策略：图片默认直连 cdn.lottemart.vn（快、零成本）；
- *       前端 <img> 的 error 事件会把它切到 /img/<path>，由这里在边缘代取并长缓存。
+ * 策略：前端 <img> 优先直连 img.lottemart.cfd；任一失败 → error 事件切到 /img/<path>，
+ *       由这里在边缘依次回源：自建 R2 → 源站 cdn → 源站 www，并长缓存。
  *
  *   /img/media/catalog/product/cache/300x300/4/9/xxx.webp
- *     → https://cdn.lottemart.vn/media/catalog/product/cache/300x300/4/9/xxx.webp
- *     → 失败再试 https://www.lottemart.vn/...（有的图只在主站有）
+ *     → https://img.lottemart.cfd/media/catalog/product/cache/300x300/4/9/xxx.webp
  */
-const HOSTS = ['https://cdn.lottemart.vn', 'https://www.lottemart.vn'];
+const HOSTS = ['https://img.lottemart.cfd', 'https://cdn.lottemart.vn', 'https://www.lottemart.vn'];
 
 const UA =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';

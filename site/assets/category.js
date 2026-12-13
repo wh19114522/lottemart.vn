@@ -396,7 +396,7 @@ ${
 
     // 类目大横幅
     const banner = $('[data-cat-banner]');
-    const bannerImg = catId ? `https://cdn.lottemart.vn/media/catalog/category/${(byId.get(String(catId)) || {}).url_key || ''}.jpg` : '';
+    const bannerImg = catId ? `https://img.lottemart.cfd/media/catalog/category/${(byId.get(String(catId)) || {}).url_key || ''}.jpg` : '';
     if (banner && catId) {
       banner.innerHTML = `<img src="${esc(bannerImg)}" alt="${esc(title)}" onerror="this.parentNode.style.display='none'">`;
     }

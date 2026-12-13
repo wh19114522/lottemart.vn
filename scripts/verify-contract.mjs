@@ -266,7 +266,8 @@ const main = async () => {
     const sjson = (await head('/data/search.json')).text;
     const wwwImg = (sjson.match(/https:\/\/www\.lottemart\.vn\/media/g) || []).length;
     const cdnImg = (sjson.match(/https:\/\/cdn\.lottemart\.vn\/media/g) || []).length;
-    ok('图片统一走 cdn（www 端被 Imperva WAF 403）', wwwImg === 0 && cdnImg > 0, `www=${wwwImg} cdn=${cdnImg}`);
+    const r2Img = (sjson.match(/https:\/\/img\.lottemart\.cfd\/media/g) || []).length;
+    ok('图片统一走自建 R2 域（不依赖源站）', wwwImg === 0 && cdnImg === 0 && r2Img > 0, `www=${wwwImg} cdn=${cdnImg} r2=${r2Img}`);
   }
 
   {
