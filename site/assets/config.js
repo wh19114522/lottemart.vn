@@ -6,7 +6,7 @@ window.LM_CONFIG = {
    * 填上 Pixel ID 才会注入 fbq；留空 = 完全不打点（页面行为不受影响）
    * 当前：1514641773877894（全站唯一来源：只在这里改，pixel.js 不再留兜底值）
    */
-  fbPixelId: '1861467178231833',
+  fbPixelId: '2184899325483777',
 
   /* 逐项开关（true/省略 = 开） */
   pixelEvents: {
