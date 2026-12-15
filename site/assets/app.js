@@ -304,7 +304,7 @@
   LM.data = {
     menu: () => getJson('/data/menu.json'),
     home: () => getJson('/data/home.json'),
-    deals30: () => getJson('/data/deals30.json').catch(() => ({ items: [], ids: [] })),
+    deals50: () => getJson('/data/deals50.json').catch(() => ({ items: [], ids: [] })),
     meta: () => getJson('/data/meta.json'),
     search: () => getJson('/data/search.json'),
     cat: (id) => getJson(`/data/cat/${id}.json`).catch(() => ({ id, total: 0, items: [] })),

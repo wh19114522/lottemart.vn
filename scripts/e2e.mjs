@@ -160,10 +160,10 @@ const main = async () => {
       })(),
     };
   `);
-  ok('3折专区渲染（首屏）', deals.exists && deals.cards >= 3, `cards=${deals.cards} title=${deals.title.slice(0, 28)}`);
-  ok('3折专区有副标题与商品数角标', deals.sub.length > 0 && /sản phẩm/.test(deals.badge), `${deals.badge} / ${deals.sub.slice(0, 24)}`);
-  ok('3折专区商品可点进详情页', /^\/vi-nsg\/product\//.test(deals.firstHref), deals.firstHref);
-  ok('专区卡片 = 30% 价 + 划线原价 + -70%', Boolean(deals.firstOld) && /70%/.test(deals.firstOff), `${deals.firstPrice} / ${deals.firstOld} / ${deals.firstOff}`);
+  ok('5折专区渲染（首屏）', deals.exists && deals.cards >= 3, `cards=${deals.cards} title=${deals.title.slice(0, 28)}`);
+  ok('5折专区有副标题与商品数角标', deals.sub.length > 0 && /sản phẩm/.test(deals.badge), `${deals.badge} / ${deals.sub.slice(0, 24)}`);
+  ok('5折专区商品可点进详情页', /^\/vi-nsg\/product\//.test(deals.firstHref), deals.firstHref);
+  ok('专区卡片 = 50% 价 + 划线原价 + -50%', Boolean(deals.firstOld) && /50%/.test(deals.firstOff), `${deals.firstPrice} / ${deals.firstOld} / ${deals.firstOff}`);
   const rail = async (variant, dataPath) => ev(`
     const data = await fetch('${dataPath}').then(r=>r.json()).catch(()=>({items:[]}));
     const sec = document.querySelector('.lm-deals--${variant}');
@@ -174,21 +174,26 @@ const main = async () => {
       names: sec ? [...sec.querySelectorAll('.lm-card')].map(c=>c.textContent).join(' | ') : '',
       offs, off: offs[0] || '' };
   `);
-  const deals30 = await rail('30', '/data/deals30.json');
+  const deals50 = await rail('50', '/data/deals50.json');
   ok(
-    `3折专区渲染（${deals30.want} 款、-70%）`,
-    deals30.exists && deals30.want > 0 && deals30.cards === deals30.want && /70%/.test(deals30.offs.join(',')),
-    JSON.stringify({ cards: deals30.cards, want: deals30.want, offs: deals30.offs.join(',') })
+    `5折专区渲染（${deals50.want} 款、-50%）`,
+    deals50.exists && deals50.want > 0 && deals50.cards === deals50.want && /50%/.test(deals50.offs.join(',')),
+    JSON.stringify({ cards: deals50.cards, want: deals50.want, offs: deals50.offs.join(',') })
   );
-  ok('3折专区含 Sò Điệp Nhật Vân（1672）', /Điệp/.test(deals30.names), deals30.names.slice(-120));
-  ok('3折专区含 Samyang 拌面（9305）', /Samyang/.test(deals30.names), deals30.names.slice(0, 120));
-  ok('3折专区含鸡蛋（233593）', /Trứng Gà/.test(deals30.names));
+  ok('5折专区含 Sò Điệp Nhật Vân（1672）', /Điệp/.test(deals50.names), deals50.names.slice(-120));
+  ok('5折专区含 Samyang 拌面（9305）', /Samyang/.test(deals50.names), deals50.names.slice(0, 120));
+  ok('5折专区含鸡蛋（233593）', /Trứng Gà/.test(deals50.names));
   const ghost = await ev(`
-    return { d50: !!document.querySelector('.lm-deals--50'), d3: !!document.querySelector('.lm-deals:not(.lm-deals--30)'),
-      total: document.querySelectorAll('.lm-deals').length };
+    return { d50: !!document.querySelector('.lm-deals--50'), other: !!document.querySelector('.lm-deals:not(.lm-deals--50)'),
+      total: document.querySelectorAll('.lm-deals').length,
+      id: document.querySelector('.lm-deals')?.id || '' };
   `);
-  ok('首页只剩一个推广专区（只保留 3 折档）', ghost.d50 === false && ghost.d3 === false && ghost.total === 1, JSON.stringify(ghost));
-  ok('其它轨道商品不打折（无 -70% 角标）', deals.normalPrice.off === false, JSON.stringify(deals.normalPrice));
+  ok(
+    '首页只有一个推广专区，且是 5 折档（#deals-50）',
+    ghost.d50 === true && ghost.other === false && ghost.total === 1 && ghost.id === 'deals-50',
+    JSON.stringify(ghost)
+  );
+  ok('其它轨道商品不打折（无 -50% 角标）', deals.normalPrice.off === false, JSON.stringify(deals.normalPrice));
 
   const pv = await ev(`return (window.LM.pixel.log||[]).filter(x=>x.name==='PageView').length;`);
   ok('PageView 打了', pv >= 1, String(pv));
@@ -209,7 +214,7 @@ const main = async () => {
   ok('弹窗商品拼贴 ≥ 2 张', promoUi.prod >= 2, String(promoUi.prod));
   ok('卖点 4 条（正品/Grab 当日达/满额免运费/2 小时达）', promoUi.points === 4, String(promoUi.points));
   ok('倒计时 1 小时以内', /^\d{2}$/.test(promoUi.h) && /^\d{2}$/.test(promoUi.m) && /^\d{2}$/.test(promoUi.s), `${promoUi.h}:${promoUi.m}:${promoUi.s}`);
-  ok('弹窗大标题与新折扣口径一致（70% OFF）', promoUi.title.includes('70'), promoUi.title);
+  ok('弹窗大标题与新折扣口径一致（50% OFF）', promoUi.title.includes('50'), promoUi.title);
   ok('弹窗 CTA 有文案（Săn）', /Săn/i.test(promoUi.cta), promoUi.cta);
   await ev(`document.querySelector('[data-promo-modal] [data-modal-close]')?.click(); return 1;`);
 
@@ -225,7 +230,7 @@ const main = async () => {
 
   /* ---------------------------------------------------------------- 商品页 */
   console.log('\n3. 商品页');
-  // 取「非 3折专区」的普通商品（专区商品是 3 折，价格断言要区分开）
+  // 取「非 5折专区」的普通商品（专区商品是 3 折，价格断言要区分开）
   const productHref = await ev(
     `return (document.querySelector('.lm-sec:not(.lm-deals) .lm-card-name') || document.querySelector('.lm-card-name')).getAttribute('href');`
   );

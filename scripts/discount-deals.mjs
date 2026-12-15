@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * 只给「3折专区」那批商品打折（其余商品维持源站标价）
+ * 只给「5折专区」那批商品打折（其余商品维持源站标价）
  *
  *   1) node scripts/reprice.mjs --rate=1        # 全站先回到源站标价（p = l / price = list）
  *   2) node scripts/import-deals.mjs            # 生成 data/deals.json（顺序、卡片、详情）
@@ -9,7 +9,7 @@
  * 为什么单独一步：专区商品可能同时出现在首页其它轨道、类目页、搜索结果、商品详情页里，
  * 价格必须处处一致，所以按 id 把 data/ 下所有出现的地方一起改，而不是只改 deals.json。
  *
- *   node scripts/discount-deals.mjs --rate=0.3 [--dry]
+ *   node scripts/discount-deals.mjs --rate=0.5 [--dry]
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -20,10 +20,10 @@ const arg = (name, def) => {
   const hit = process.argv.find((a) => a.startsWith('--' + name + '='));
   return hit ? hit.slice(name.length + 3) : def;
 };
-const LIST = path.join(ROOT, arg('list', 'deals30.txt'));
+const LIST = path.join(ROOT, arg('list', 'deals50.txt'));
 
 const argRate = process.argv.find((a) => a.startsWith('--rate='));
-const RATE = Number(argRate ? argRate.split('=')[1] : arg('rate', '0.3'));
+const RATE = Number(argRate ? argRate.split('=')[1] : arg('rate', '0.5'));
 const dry = process.argv.includes('--dry');
 
 if (!(RATE > 0 && RATE < 1)) {

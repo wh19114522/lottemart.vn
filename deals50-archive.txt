@@ -1,0 +1,36 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# 首页「5折专区（Deal 5 Chấm — Giảm 50%）」商品清单
+# 一行一个源站链接，顺序 = 首页展示顺序；# 开头是注释
+#
+# 流程：
+#   node scripts/import-deals.mjs --list=deals50.txt --out=deals50.json --rate=0.5 \
+#        --title="Deal 5 Chấm — Giảm 50%" --subtitle="Chỉ còn một nửa giá gốc · số lượng có hạn"
+#   node scripts/discount-deals.mjs --list=deals50.txt --rate=0.5
+#   npm run build
+# ─────────────────────────────────────────────────────────────────────────────
+
+# 1) Nước xả Downy Hương Nắng Mai 4L
+https://www.lottemart.vn/vi-bdh/product/xv-downy-nang-mai-tui-4l-4987176119049-p46953
+
+# 2) Nước xả Downy Tinh Khôi 3.8L
+https://www.lottemart.vn/vi-bdh/product/xv-downy-tinh-khoi-tui-3-8l-4987176320858-p230441
+
+# 3) Sữa yến mạch Oatside Truyền Thống 1L
+https://www.lottemart.vn/vi-bdh/product/sua-yen-mach-oatside-t-thong-1l-8997240600041-p67966
+# 4) Bánh Bouchee LOTTE CHOCOLAT 324g (12 gói)
+https://www.lottemart.vn/vi-bdh/product/banh-lotte-chocolat-bouchee-vi-socola-12-cai-hop-324g-8935341300125-p59566
+
+# 5) Kiwi Vàng Zespri New Zealand 1kg (7-8 trái)
+https://www.lottemart.vn/vi-bdh/product/sn-kiwi-nzl-vang-7-8-trai-1kg-2181530000000-p2002
+
+# 6) Cherry Úc 300g
+https://www.lottemart.vn/vi-bdh/product/sn-cherry-uc-2272420000009-p44642
+
+# 7) Táo Envy New Zealand túi 6-7 trái 1kg
+https://www.lottemart.vn/vi-bdh/product/sn-tao-envy-nzl-tui-6-7-trai-1kg-8936052003923-p42914
+
+# 8) Sữa chua ăn Vinamilk ít đường hũ 100g (lốc 4)
+https://www.lottemart.vn/vi-bdh/product/sua-chua-an-vinamilk-it-duong-hu-100g-8934673613828-p6717
+
+# 9) Lốc 5 gói mì trộn Samyang vị tương tàu & dầu ô liu 140g
+https://www.lottemart.vn/vi-bdh/product/loc-5-goi-mi-tron-tuong-tau-dau-olive-samyang-140g-goi-8801073101531-p9305

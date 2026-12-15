@@ -52,8 +52,8 @@ for (const f of fs.readdirSync(path.join(DATA, 'p'))) {
   }
 }
 
-/* ---- 2. 70% 专区商品 id ---- */
-const deals = new Set((readJson(path.join(DATA, 'deals30.json'), { items: [] }).items || []).map((x) => String(x.i)));
+/* ---- 2. 5折专区商品 id ---- */
+const deals = new Set((readJson(path.join(DATA, 'deals50.json'), { items: [] }).items || []).map((x) => String(x.i)));
 
 /* ---- 3. 按浏览量排序 ---- */
 const seen = new Set();
@@ -90,9 +90,9 @@ const md = [
   '',
   `- 数据源：原站商品详情接口 \`ext_viewed\` 字段（抓取快照：data/p/*.json）`,
   `- 站内商品总数：${items.length.toLocaleString('zh-CN')}，其中有浏览量的：${items.filter((x) => x.viewed > 0).length.toLocaleString('zh-CN')}`,
-  `- 标价 = 源站标价；现价 = 本站售价（3 折专区商品为标价 ×0.3，其余等于标价）`,
+  `- 标价 = 源站标价；现价 = 本站售价（5折专区商品为标价 ×0.5，其余等于标价）`,
   '',
-  '| # | 商品名称 | 标价 | 现价 | 折扣 | 浏览量 | 已售 | 评分 | 类目 | 3折 | 源站链接 |',
+  '| # | 商品名称 | 标价 | 现价 | 折扣 | 浏览量 | 已售 | 评分 | 类目 | 5折 | 源站链接 |',
   '|---|---|---|---|---|---|---|---|---|---|---|',
   ...rows.map(
     (r) =>
@@ -104,7 +104,7 @@ fs.writeFileSync(path.join(OUT, 'top-viewed.md'), md, 'utf8');
 
 const csvEsc = (s) => `"${String(s == null ? '' : s).replace(/"/g, '""')}"`;
 const csv = [
-  ['排名', '商品名称', '标价', '现价', '折扣', '浏览量', '已售', '评分', '评价数', '类目', '品牌', '3折专区', '商品ID', '源站链接', '本站链接'].map(csvEsc).join(','),
+  ['排名', '商品名称', '标价', '现价', '折扣', '浏览量', '已售', '评分', '评价数', '类目', '品牌', '5折专区', '商品ID', '源站链接', '本站链接'].map(csvEsc).join(','),
   ...top.map((x, i) =>
     [
       i + 1,

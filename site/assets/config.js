@@ -28,7 +28,7 @@ window.LM_CONFIG = {
   currency: 'VND',
   locale: 'vi',
   /* 价格口径：售价 = 原价 × discountRate（再取整到 100₫）
-   * 当前 1 = 全站按源站标价卖；只有首页「3折专区」里那批精选商品是 3 折（由 scripts/discount-deals.mjs 单独写进数据） */
+   * 当前 1 = 全站按源站标价卖；只有首页「5折专区」里那批精选商品是 3 折（由 scripts/discount-deals.mjs 单独写进数据） */
   discountRate: 1,
   discountLabel: '',
   /* 运费：小计 ≥ freeShipThreshold 免运费，否则收 shippingFee */
@@ -42,17 +42,17 @@ window.LM_CONFIG = {
     delayMs: 800,
     ttlHours: 6,
 
-    /* 文案（与首页唯一专区口径一致：3折专区 = 付 30% = 减 70%，指向 #deals-30） */
+    /* 文案（与首页唯一专区口径一致：5折专区 = 付 50% = 减 50%，指向 #deals-50） */
     badge: 'Ưu Đãi Lớn Nhất Năm',
-    headline: 'DEAL 3 CHẤM — GIẢM ĐẾN 70%',
-    heroTitle: '70%',
+    headline: 'DEAL 5 CHẤM — GIẢM 50%',
+    heroTitle: '50%',
     heroTitleSub: 'OFF',
-    ribbon: 'Giá chỉ từ 30% — Săn ngay!',
+    ribbon: 'Giá chỉ còn 50% — Săn ngay!',
     script: 'Tuyển chọn mỗi ngày · số lượng có hạn',
     brand: 'LOTTE MART',
     countdownLabel: 'Ưu đãi kết thúc sau',
     cta: 'Săn ưu đãi ngay',
-    ctaHref: '/#deals-30',
+    ctaHref: '/#deals-50',
     dismiss: 'Để sau',
 
     /* 卖点（CTR：正品 + Grab 当日达 + 免运费门槛 + 快速送达） */

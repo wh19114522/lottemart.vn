@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * 把「3折专区」商品并进数据层，并生成首页专区用的 data/deals.json
+ * 把「5折专区」商品并进数据层，并生成首页专区用的 data/deals.json
  *
  * 输入：
  *   deals.txt                    ← 源站商品链接（一行一个，顺序即展示顺序）
@@ -26,14 +26,14 @@ const arg = (name, def) => {
   return hit ? hit.slice(name.length + 3) : def;
 };
 const LIST = path.join(ROOT, arg('list', 'deals.txt'));
-const OUT_FILE = arg('out', 'deals30.json');
+const OUT_FILE = arg('out', 'deals50.json');
 const SHARDS = 100;
 
-const DEALS_TITLE = arg('title', 'Deal 3 Chấm — Giảm Đến 70%');
-const DEALS_SUBTITLE = arg('subtitle', 'Chỉ còn 30% giá gốc · số lượng có hạn, nhanh tay kẻo lỡ');
+const DEALS_TITLE = arg('title', 'Deal 5 Chấm — Giảm 50%');
+const DEALS_SUBTITLE = arg('subtitle', 'Chỉ còn 50% giá gốc · số lượng có hạn, nhanh tay kẻo lỡ');
 
 /* 售价口径：与全站一致 = 标价 × RATE（取整到 100₫）。改 rate 请同步 config.js 的 discountRate */
-const RATE = Number(arg('rate', '0.3'));
+const RATE = Number(arg('rate', '0.5'));
 
 /* 少数商品若只有英文店铺（en_bdh）数据，名字按越南站习惯改一下（vi_bdh 能给越南语名时无需覆盖） */
 const NAME_OVERRIDE = {};

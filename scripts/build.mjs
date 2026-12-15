@@ -118,25 +118,25 @@ const main = () => {
   const vnd = (n) => new Intl.NumberFormat('vi-VN').format(Number(n) || 0) + '₫';
 
   const home = readDistJson('home.json', {});
-  const deals30 = readDistJson('deals30.json', { items: [] });
-  const items = (deals30.items || []).slice(0, 12);
+  const deals50 = readDistJson('deals50.json', { items: [] });
+  const items = (deals50.items || []).slice(0, 12);
   const cIdx = path.join(DIST, 'index.html');
-  if (fs.existsSync(cIdx) && (deals30.items || []).length) {
+  if (fs.existsSync(cIdx) && (deals50.items || []).length) {
     let h = fs.readFileSync(cIdx, 'utf8');
     const origin = SITE_ORIGIN;
     const title = 'LOTTE Mart Việt Nam — Đi chợ online, giao nhanh 2 giờ';
     const desc =
-      `Deal 3 Chấm — Giảm Đến 70%: ${items
+      `Deal 5 Chấm — Giảm 50%: ${items
         .slice(0, 5)
         .map((x) => x.n)
-        .join(', ')}… Cùng ${deals30.items.length} sản phẩm giảm giá, miễn phí vận chuyển nội thành TP.HCM & Hà Nội.`;
+        .join(', ')}… Cùng ${deals50.items.length} sản phẩm giảm giá, miễn phí vận chuyển nội thành TP.HCM & Hà Nội.`;
     const heroImg = (home.hero || [])[0]?.img || '/assets/promo-hero.jpg';
 
     const ld = {
       '@context': 'https://schema.org',
       '@type': 'ItemList',
-      name: deals30.title || 'Deal 3 Chấm — Giảm Đến 70%',
-      numberOfItems: deals30.items.length,
+      name: deals50.title || 'Deal 5 Chấm — Giảm 50%',
+      numberOfItems: deals50.items.length,
       itemListElement: items.map((x, i) => ({
         '@type': 'ListItem',
         position: i + 1,
@@ -151,8 +151,8 @@ const main = () => {
     };
 
     /* 首屏兜底：JS 没跑 / 跑超时，爬虫也能读到真实文字与价格 */
-    const ssrBlock = `<div class="container lm-ssr"><h1>${esc(deals30.title || 'Deal 3 Chấm — Giảm Đến 70%')}</h1>
-<p class="lm-ssr-sub">${esc(deals30.subtitle || '')}</p>
+    const ssrBlock = `<div class="container lm-ssr"><h1>${esc(deals50.title || 'Deal 5 Chấm — Giảm 50%')}</h1>
+<p class="lm-ssr-sub">${esc(deals50.subtitle || '')}</p>
 <ul class="lm-ssr-list">${items
       .map((x) => `<li><a href="${esc(x.u)}">${esc(x.n)}</a> — <strong>${vnd(x.p)}</strong> <del>${vnd(x.l)}</del></li>`)
       .join('')}</ul>
@@ -173,7 +173,7 @@ const main = () => {
       .replace(
         '</head>',
         `  <meta name="description" content="${esc(desc)}">
-  <meta property="og:title" content="LOTTE Mart Việt Nam — Deal 3 Chấm Giảm Đến 70%">
+  <meta property="og:title" content="LOTTE Mart Việt Nam — Deal 5 Chấm Giảm 50%">
   <meta property="og:description" content="${esc(desc)}">
   <meta property="og:image" content="${esc(heroImg)}">
   <meta property="og:url" content="${origin}/">
@@ -268,7 +268,7 @@ const main = () => {
       return 0;
     }
   };
-  const deal30Count = countDealItems('deals30.json');
+  const deal30Count = countDealItems('deals50.json');
   const stamp = {
     commit,
     builtAt: new Date().toISOString(),
@@ -282,7 +282,7 @@ const main = () => {
       freeShipping: false,
       freeShipThreshold: 100000,
       shippingFee: 15000,
-      deals30: deal30Count,
+      deals50: deal30Count,
       ssr: true,
       sitemap: true,
     },

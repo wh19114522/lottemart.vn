@@ -214,34 +214,34 @@ const main = async () => {
   ok('首页有商品区块', (home.sections || []).length >= 4, String((home.sections || []).length));
   ok('首页有优惠券', (home.coupons || []).length > 0, String((home.coupons || []).length));
 
-  /* ---------------- 70% 专区（首页唯一推广轨道，原 30%/50% 已并入） ---------------- */
-  const d30 = JSON.parse((await head('/data/deals30.json')).text);
-  ok('3折专区数据可取', Array.isArray(d30.items) && d30.items.length > 0, `items=${(d30.items || []).length}`);
-  ok('3折专区标题/副标题存在', Boolean(d30.title) && Boolean(d30.subtitle), `${d30.title} / ${d30.subtitle}`);
+  /* ---------------- 5折专区（首页唯一推广轨道） ---------------- */
+  const d30 = JSON.parse((await head('/data/deals50.json')).text);
+  ok('5折专区数据可取', Array.isArray(d30.items) && d30.items.length > 0, `items=${(d30.items || []).length}`);
+  ok('5折专区标题/副标题存在', Boolean(d30.title) && Boolean(d30.subtitle), `${d30.title} / ${d30.subtitle}`);
   ok(
-    '3折专区每张卡字段齐全',
+    '5折专区每张卡字段齐全',
     (d30.items || []).every((x) => x.i && x.n && x.u && /^\/vi-nsg\/product\//.test(x.u) && x.p > 0)
   );
   ok(
-    '3折专区全部商品 = 标价 30%（统一折扣，无混档）',
-    (d30.items || []).every((x) => Math.abs(x.p / x.l - 0.3) < 0.04),
+    '5折专区全部商品 = 标价 50%（统一折扣，无混档）',
+    (d30.items || []).every((x) => Math.abs(x.p / x.l - 0.5) < 0.04),
     (d30.items || [])
-      .filter((x) => Math.abs(x.p / x.l - 0.3) >= 0.04)
+      .filter((x) => Math.abs(x.p / x.l - 0.5) >= 0.04)
       .map((x) => `${x.i}:${x.p}/${x.l}`)
       .join(', ') || 'ok'
   );
   const dealShard = JSON.parse((await head(`/data/p/${Number(d30.items[0].i) % 100}.json`)).text);
-  ok('3折专区商品有详情页数据', Boolean(dealShard[String(d30.items[0].i)]), `id=${d30.items[0].i}`);
+  ok('5折专区商品有详情页数据', Boolean(dealShard[String(d30.items[0].i)]), `id=${d30.items[0].i}`);
   ok(
-    '3折专区商品详情页价格与卡片一致',
+    '5折专区商品详情页价格与卡片一致',
     (dealShard[String(d30.items[0].i)] || {}).price === d30.items[0].p,
     `${(dealShard[String(d30.items[0].i)] || {}).price}/${d30.items[0].p}`
   );
 
   /* 旧的 30%/50% 专区文件必须已下线 */
-  ok('旧 3折专区数据已下线（/data/deals.json → 404）', (await head('/data/deals.json')).status === 404);
-  ok('旧 5折专区数据已下线（/data/deals50.json → 404）', (await head('/data/deals50.json')).status === 404);
-  ok('3折专区清单无重复 id', new Set((d30.items || []).map((x) => String(x.i))).size === (d30.items || []).length);
+  ok('旧 5折专区数据已下线（/data/deals.json → 404）', (await head('/data/deals.json')).status === 404);
+  ok('旧 3折专区数据已下线（/data/deals30.json → 404）', (await head('/data/deals30.json')).status === 404);
+  ok('5折专区清单无重复 id', new Set((d30.items || []).map((x) => String(x.i))).size === (d30.items || []).length);
 
   /* ---------------- SSR / SEO 注入（爬虫不执行 JS 也能读到内容） ---------------- */
   section('SEO / SSR 注入');
@@ -260,7 +260,7 @@ const main = async () => {
   }
   ok('首页有 JSON-LD', /application\/ld\+json/.test(idxHome));
   ok('首页静态 HTML 里有真实商品文本（无需 JS）', /lm-ssr-list/.test(idxHome) && /₫/.test(idxHome));
-  ok('首页静态 HTML 里商品名来自 deals30', (d30.items || []).some((x) => idxHome.includes(String(x.n).slice(0, 20))));
+  ok('首页静态 HTML 里商品名来自 deals50', (d30.items || []).some((x) => idxHome.includes(String(x.n).slice(0, 20))));
 
   const demoId = String(d30.items[0].i);
   const demoUrl = d30.items[0].u;

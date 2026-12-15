@@ -1,8 +1,8 @@
 # =============================================================================
-# 抓「3折专区」商品（源站单品链接 → raw/deals/<id>.json + raw/deals/reviews-<id>.json）
+# 抓「5折专区」商品（源站单品链接 → raw/deals/<id>.json + raw/deals/reviews-<id>.json）
 #
 # 用法：
-#   1) 把源站商品链接一行一个写进 deals30.txt（评论用 # 开头）
+#   1) 把源站商品链接一行一个写进 deals50.txt（评论用 # 开头）
 #      支持任意形式：https://www.lottemart.vn/vi-nsg/product/<url_key>-p8602  或  8602
 #   2) powershell -ExecutionPolicy Bypass -File scripts/fetch-deals.ps1
 #   3) node scripts/import-deals.mjs        # 生成 data/deals.json 并合并进 data/p、data/search.json
@@ -12,7 +12,7 @@
 # 只有 Windows SChannel（.NET HttpClient）能过。
 # =============================================================================
 param(
-  [string]$List = 'deals30.txt',
+  [string]$List = 'deals50.txt',
   [switch]$Force,
   [switch]$SkipCatalog
 )
@@ -58,7 +58,7 @@ function Get-Json([string]$Url) {
 # ---- 取 id：链接尾巴 -p<id>，或纯数字 ----
 if (-not (Test-Path $ListPath)) {
   Write-Host "[deals] 找不到清单文件：$ListPath"
-  Write-Host "        新建一个 deals30.txt，把源站商品链接一行一个贴进去即可。"
+  Write-Host "        新建一个 deals50.txt，把源站商品链接一行一个贴进去即可。"
   exit 1
 }
 
