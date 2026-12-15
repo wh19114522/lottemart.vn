@@ -20,7 +20,7 @@ const arg = (name, def) => {
   const hit = process.argv.find((a) => a.startsWith('--' + name + '='));
   return hit ? hit.slice(name.length + 3) : def;
 };
-const LIST = path.join(ROOT, arg('list', 'deals70.txt'));
+const LIST = path.join(ROOT, arg('list', 'deals30.txt'));
 
 const argRate = process.argv.find((a) => a.startsWith('--rate='));
 const RATE = Number(argRate ? argRate.split('=')[1] : arg('rate', '0.3'));

@@ -1,8 +1,8 @@
-﻿# LOTTE Mart Việt Nam 克隆站（越南 LOTTE Mart 超市）
+# LOTTE Mart Việt Nam 克隆站（越南 LOTTE Mart 超市）
 
 `https://www.lottemart.vn/` 的 1:1 storefront 复刻 + 全套结账链路。纯静态站（Cloudflare Pages）+ Pages Functions，
 **零运行时依赖、不需要 npm install**。商品、价格、图片、类目、评价、条款文案全部来自原站真实数据；
-**售价 = 原站标价**；**只有首页「70% 专区」（Deal 7 Chấm — Giảm 30%）那 36 款是 7 折（付 70%，-30%）**；原「3折(30%)」「5折(50%)」两个专区已于 2026-12-13 并入。**图片已全量落地自建 R2（`img.lottemart.cfd`），不再依赖源站域名。**
+**售价 = 原站标价**；**只有首页「3折专区」（Deal 3 Chấm — Giảm Đến 70%）那 36 款是 3 折（付 30%，-70%）**；原「3折(30%)」「5折(50%)」两个专区已于 2026-12-13 并入。**图片已全量落地自建 R2（`img.lottemart.cfd`），不再依赖源站域名。**
 
 ---
 
@@ -10,7 +10,7 @@
 
 | 项 | 说明 |
 |---|---|
-| 首页 | `/` — 主视觉轮播（整幅，按源站 banner 1200×340 比例不裁切，带左右箭头 + 圆点）+ 6 个快捷入口 + 优惠券条 + **70% 专区（Deal 7 Chấm — Giảm 30%，36 款）**（原 3折/5折 专区已并入） + 9 个商品轨道（选项卡排序）+ 促销横幅 + 品牌带 + 四列页脚 + 进站弹窗 |
+| 首页 | `/` — 主视觉轮播（整幅，按源站 banner 1200×340 比例不裁切，带左右箭头 + 圆点）+ 6 个快捷入口 + 优惠券条 + **3折专区（Deal 3 Chấm — Giảm Đến 70%，36 款）** + 9 个商品轨道（选项卡排序）+ 促销横幅 + 品牌带 + 四列页脚 + 进站弹窗 |
 | 类目页 | `/vi-nsg/category/<url_key>-c<id>` — 26 个一级 / 399 个类目节点 + **1 个源站虚拟类目「Giao 60 Phút」**，左筛选（Nổi bật / 类目树 / 配送 / 星级 / 品牌 / 价格区间 / 清除）+ 排序 + 分页 + 加购 |
 | 集合页 | `/vi-nsg/collection/<key>` — 8 个顶部导航集合，各自独立筛选与排序（详见下表），不再是同一份榜单 |
 | 商品页 | `/vi-nsg/product/<url_key>-p<id>` — 图集（4 图 + 放大/分享）、标签、`Lượt xem`、源站标价（专区商品为 7 折 + 划线价）、VAT 说明、短描述展开、库存条、数量步进器、收藏/收藏夹/加购、`Chi Tiết Sản Phẩm` 三选项卡（Mô tả / Đặc điểm / Đánh giá）、相关推荐横滑（**边缘 SSR：爬虫不跑 JS 也能读到 H1/价格/OG/JSON-LD**） |
@@ -57,7 +57,7 @@
 | 动作 | 红色 `Săn ưu đãi ngay →`（跳 `ctaHref`）+ 灰色 `Để sau` + 右上白底红字 `×` |
 | 频次 | 关掉后 `ttlHours: 6` 内不再弹；`pages` 控制出现在哪些页面 |
 
-> 弹窗只宣传首页「70% 专区」（CTA 直接跳 `/#deals-70`），不暗示全站折扣。改口径只动 `promoModal` 的 `badge / headline / heroTitle / ribbon / script / cta` 六个字段。
+> 弹窗只宣传首页「3折专区」（CTA 直接跳 `/#deals-30`），不暗示全站折扣。改口径只动 `promoModal` 的 `badge / headline / heroTitle / ribbon / script / cta` 六个字段。
 
 响应式：桌面居中卡片 `min(94vw, 520px)`；≤480px 变成底部抽屉（`border-radius: 18px 18px 0 0`，`max-height: 92dvh`），字号用 `clamp()` 连续缩放，CTA 与倒计时始终在首屏内。
 
@@ -167,27 +167,29 @@ LM.pixel.reset()         // 清掉去重记录
 > 只做浏览器侧去重：清缓存 / 无痕 / 换浏览器会重新计一次。要真正挡住需服务端（KV/D1）记 key。
 > 不带 `value/currency` 时，FB「事件管理」会把 Purchase 标为"缺少价值参数"——事件照常计入转化，只是广告优化用不上金额。
 
-## 70% 专区（首页唯一推广轨道，36 款）
+## 3折专区（首页唯一推广轨道，36 款）
 
-首页主视觉下面第一块就是它（`#deals-70`，类名 `.lm-sec.lm-deals.lm-deals--70`），内容完全来自 `data/deals70.json`。
+首页主视觉下面第一块就是它（`#deals-30`，类名 `.lm-sec.lm-deals.lm-deals--30`），内容完全来自 `data/deals30.json`。
 
-> **2026-12-13 合并**：原「3折专区（付 30%）」与「5折专区（付 50%）」两个轨道已撤销，商品全部并入本专区，**统一按 `rate=0.7`（付 70%，即 -30%）定价**。`deals.txt` / `deals50.txt` 保留为历史存档，不再参与构建；`data/deals.json` / `data/deals50.json` 已删除（访问返回 404）。
+> **2026-12-15 定稿**：全站只保留这一个推广轨道，**36 款统一 `rate=0.3`（付 30%，即 -70%）**。
+> 历史：2026-12-13 曾把原「3折」「5折」两档并入本轨（当时按 `rate=0.7` 定价），2026-12-15 统一改回 3 折。
+> `deals.txt` / `deals50.txt` 保留为历史存档，不再参与构建；`data/deals.json` / `data/deals50.json` / `data/deals70.json` 均已删除（访问返回 404）。
 
 | 组成 | 说明 |
 |---|---|
-| 标题 | `Deal 7 Chấm — Giảm 30%`（「七折」的越南语说法，配 `-30%` 橙色角标） |
-| 副标题 | `Chỉ còn 70% giá gốc · số lượng có hạn, nhanh tay kẻo lỡ` |
-| 卡片 | 与全站同一套 `LM.card()`：真图、真名、7 折价 + 划线标价（全站唯一打折的一批）、星级、评价数、加购、可点进商品详情 |
-| 顺序 | 完全按 `deals70.txt` 里的行序（不是按销量/评分重排） |
-| 空态 | `deals70.txt` 为空 → 整块不渲染 |
+| 标题 | `Deal 3 Chấm — Giảm Đến 70%`（「三折」的越南语说法，配 `-70%` 橙色角标） |
+| 副标题 | `Chỉ còn 30% giá gốc · số lượng có hạn, nhanh tay kẻo lỡ` |
+| 卡片 | 与全站同一套 `LM.card()`：真图、真名、3 折价 + 划线标价（全站唯一打折的一批）、星级、评价数、加购、可点进商品详情 |
+| 顺序 | 完全按 `deals30.txt` 里的行序（不是按销量/评分重排） |
+| 空态 | `deals30.txt` 为空 → 整块不渲染 |
 
 ### 换商品 / 加商品
 
 ```bash
-# 1) 把源站商品链接一行一个贴进 deals70.txt（顺序即展示顺序），只写 id 也行
-powershell -ExecutionPolicy Bypass -File scripts/fetch-deals.ps1 -List deals70.txt -SkipCatalog  # 库里已有的自动跳过
-node scripts/import-deals.mjs --list=deals70.txt --out=deals70.json --rate=0.7
-node scripts/discount-deals.mjs --list=deals70.txt --rate=0.7   # 按 id 在 data/ 全域同步售价
+# 1) 把源站商品链接一行一个贴进 deals30.txt（顺序即展示顺序），只写 id 也行
+powershell -ExecutionPolicy Bypass -File scripts/fetch-deals.ps1 -List deals30.txt -SkipCatalog  # 库里已有的自动跳过
+node scripts/import-deals.mjs --list=deals30.txt --out=deals30.json --rate=0.3
+node scripts/discount-deals.mjs --list=deals30.txt --rate=0.3   # 按 id 在 data/ 全域同步售价
 node scripts/build.mjs
 ```
 
@@ -203,9 +205,9 @@ node scripts/build.mjs
 **⚠ 改折扣率的连带影响**：`rate` 一改，专区**全部 36 款**一起变。想把整块改成别的档位（例如付 30% = -70%）：
 
 ```bash
-node scripts/import-deals.mjs --list=deals70.txt --out=deals70.json --rate=0.3 \
+node scripts/import-deals.mjs --list=deals30.txt --out=deals30.json --rate=0.3 \
      --title="Deal 3 Chấm — Giảm Đến 70%" --subtitle="Chỉ còn 30% giá gốc · số lượng có hạn"
-node scripts/discount-deals.mjs --list=deals70.txt --rate=0.3
+node scripts/discount-deals.mjs --list=deals30.txt --rate=0.3
 node scripts/build.mjs
 ```
 
@@ -331,7 +333,7 @@ node _recon/img-probe.mjs https://lottemart.cfd   # 真浏览器数图，要求�
 
 | 位置 | 做法 | 实现 |
 |---|---|---|
-| 首页 | **构建期注入**：读 `data/home.json` + `data/deals70.json`，把 title / description / OG 全套 / JSON-LD(`ItemList`) / 首屏 12 个商品名+价格写进 `dist/index.html` | `scripts/build.mjs` |
+| 首页 | **构建期注入**：读 `data/home.json` + `data/deals30.json`，把 title / description / OG 全套 / JSON-LD(`ItemList`) / 首屏 12 个商品名+价格写进 `dist/index.html` | `scripts/build.mjs` |
 | 商品页（14,732 个） | **边缘 SSR**：Functions 读 `data/p/<id%100>.json`，注入 title / OG / `product:price:amount` / JSON-LD(`Product`+`Offer`+`AggregateRating`) / 首屏 H1+价格+主图 | `functions/vi-nsg/product/[[path]].js` |
 | 全站 | `sitemap.xml`（索引）+ `sitemap-1..N.xml` 分片（每片 1000 URL，当前 15,139 个）+ `robots.txt` 的 `Sitemap:` 行 | `scripts/build.mjs` |
 
@@ -345,6 +347,28 @@ curl.exe -s https://你的域名/vi-nsg/product/<url_key>-p<id> | Select-Object 
 ```
 
 
+## 运费规则（满 100.000 ₫ 免运）
+
+| 小计 | 运费 | 合计 |
+|---|---|---|
+| **≥ 100.000 ₫** | **0 ₫**（Miễn phí） | 小计 |
+| **< 100.000 ₫** | **15.000 ₫** | 小计 + 15.000 |
+| 空车 | 0 ₫ | 0 ₫ |
+
+- 唯一配置：`site/assets/config.js` 的 `freeShipThreshold: 100000` + `shippingFee: 15000`
+- 唯一实现：`site/assets/app.js` 的 `LM.shipOf(subtotal)` / `LM.shipGap(subtotal)`
+- 服务端同值：`functions/api/cart.js` 与 `scripts/serve.mjs` 顶部的 `FREE_SHIP_THRESHOLD` / `SHIPPING_FEE`（**改门槛必须三处同改**）
+- 四处同源（含运费）：`#bp-total[data-amount]` == `window.__BP_CART__.total` == `/api/cart.total` == `/api/checkout.amount`
+- 购物车会提示「Mua thêm X ₫ để được miễn phí vận chuyển」；达标后变成「Đơn hàng đã được miễn phí vận chuyển 🎉」
+- 商品页卖点同步：`Freeship đơn từ 100.000 ₫` / `Grab giao trong ngày` / `Giao nhanh 2 giờ`
+
+**自测**：
+
+```powershell
+node _recon/test-shipping.mjs http://127.0.0.1:5411
+# 50.000→15.000 / 99.999→15.000 / 100.000→0 / 150.000→0 / 空车→0
+```
+
 ## 价格口径（全站唯一）
 
 ```
@@ -355,7 +379,7 @@ curl.exe -s https://你的域名/vi-nsg/product/<url_key>-p<id> | Select-Object 
 
 - 唯一实现：`site/assets/app.js` 的 `LM.pricing()`（`LM.priceOf` / `LM.listOf` 兼容卡片短字段 `p` / `l`）。
 - 数据侧：`data/` 里 `p`（卡片售价）已全部对齐到 `l`（原价），`price` 对齐到 `list`；改价用 `node scripts/reprice.mjs`。
-- 打折只有「70% 专区」那 36 个条目：`node scripts/discount-deals.mjs --list=deals70.txt --rate=0.7` —— 按 id 把 `data/` 里所有出现的位置一起改，卡片/详情/搜索价格处处一致；`off` 为 0 的商品自动不显示划线价与角标。**一款商品只属于这个专区**，不存在跨专区价格冲突。
+- 打折只有「3折专区」那 36 个条目：`node scripts/discount-deals.mjs --list=deals30.txt --rate=0.3` —— 按 id 把 `data/` 里所有出现的位置一起改，卡片/详情/搜索价格处处一致；`off` 为 0 的商品自动不显示划线价与角标。**一款商品只属于这个专区**，不存在跨专区价格冲突。
 - 要整体打折：`site/assets/config.js` 的 `discountRate` 改成 `0.6`/`0.3` + `node scripts/reprice.mjs --rate=0.6`。
 - 四处同源：`#bp-total[data-amount]` == `window.__BP_CART__.total` == `/api/cart.total` == `/api/checkout.amount`，全部是 **₫ 整数**（VND 无小数位，`currency: "VND"`）。
 
@@ -393,7 +417,7 @@ curl.exe -s https://你的域名/vi-nsg/product/<url_key>-p<id> | Select-Object 
 │  ├─ p/<id % 100>.json       # 商品详情分片（图集 / 描述 / 属性 / 库存）
 │  ├─ reviews/<id % 100>.json # 评价（真实优先，缺失用确定性生成）
 │  ├─ home.json  search.json  meta.json
-│  ├─ deals70.json            # 首页 70% 专区（ids + 卡片，顺序 = deals70.txt）
+│  ├─ deals30.json            # 首页 3折专区（ids + 卡片，顺序 = deals30.txt）
 ├─ functions/                 # Cloudflare Pages Functions
 │  ├─ _middleware.js          # 全站 CSP/安全头（Functions 不吃 _headers）
 │  ├─ api/cart.js             # GET  /api/cart
@@ -413,8 +437,8 @@ curl.exe -s https://你的域名/vi-nsg/product/<url_key>-p<id> | Select-Object 
 │  ├─ e2e.mjs                 # 真浏览器端到端 86 项
 │  ├─ shots.mjs               # 生成 preview/*.png
 │  ├─ reprice.mjs             # 改价：按 --rate 重算全站售价（默认 0.3）
-│  ├─ fetch-deals.ps1         # 专区：按 deals70.txt 抓源站单品详情
-│  └─ import-deals.mjs        # 专区：生成 data/deals70.json 并并进数据层
+│  ├─ fetch-deals.ps1         # 专区：按 deals30.txt 抓源站单品详情
+│  └─ import-deals.mjs        # 专区：生成 data/deals30.json 并并进数据层
 ├─ raw/                       # 抓取原件（.gitignore，不入库）
 ├─ dist/                      # 构建输出（.gitignore，不入库）
 ├─ wrangler.toml  package.json  .nvmrc
@@ -440,8 +464,8 @@ node scripts/reprice.mjs            # 直接把 data/ 里售价对齐到原价
 node scripts/reprice.mjs --dry      # 只看会改哪些文件
 
 # 70% 专区（换/加商品）
-powershell -ExecutionPolicy Bypass -File scripts/fetch-deals.ps1 -List deals70.txt   # 按 deals70.txt 抓源站商品
-node scripts/import-deals.mjs --list=deals70.txt --rate=0.7        # 生成 data/deals70.json
+powershell -ExecutionPolicy Bypass -File scripts/fetch-deals.ps1 -List deals30.txt   # 按 deals30.txt 抓源站商品
+node scripts/import-deals.mjs --list=deals30.txt --rate=0.3        # 生成 data/deals30.json
 
 # 数据流水线（只有换数据时才需要）
 npm run fetch -- -Only catprod   # 抓全量商品（按类目并集）

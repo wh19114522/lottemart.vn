@@ -41,8 +41,11 @@
   const orderNumber = newOrderNumber();
   writeCookie('lm_ord', orderNumber, 14);
 
-  const total = items.reduce((n, it) => n + LM.priceOf(it) * (Number(it.qty) || 0), 0);
+  const subtotal = items.reduce((n, it) => n + LM.priceOf(it) * (Number(it.qty) || 0), 0);
   const listTotal = items.reduce((n, it) => n + LM.listOf(it) * (Number(it.qty) || 0), 0);
+  /* 运费：小计 ≥ 100.000₫ 免运费，否则 15.000₫（门槛/费用来自 config.js） */
+  const ship = LM.shipOf(subtotal);
+  const total = subtotal + ship;
   const totalAmount = money(total);
 
   /* ---------- 1. 右侧摘要 ---------- */
@@ -67,13 +70,14 @@
   };
   setText('[data-order-label]', 'Đơn hàng ' + orderNumber);
   setText('[data-list]', money(listTotal));
-  const saved = Math.max(0, listTotal - total);
+  const saved = Math.max(0, listTotal - subtotal);
   const savedEl = $('[data-saved]');
   if (savedEl) {
     const row = savedEl.closest('[data-saved-row]') || savedEl.parentElement;
     if (saved > 0) setText('[data-saved]', '-' + money(saved));
     else if (row) row.style.display = 'none';
   }
+  setText('[data-ship]', ship ? money(ship) : 'Miễn phí');
   setText('[data-total]', totalAmount);
 
   /* ---------- 2. __BP_CART__：原地 mutate，绝不换对象（契约 §5.1） ---------- */
@@ -83,6 +87,9 @@
     c.currency = 'VND';
     c.total = total;
     c.total_amount = totalAmount;
+    c.subtotal = subtotal;
+    c.shipping = ship;
+    c.shipping_fee = LM.shippingFee();
     c.items = items.map((it) => ({ name: it.name, qty: it.qty, price: LM.priceOf(it) }));
     c.locale = document.documentElement.lang || 'vi';
     return c;

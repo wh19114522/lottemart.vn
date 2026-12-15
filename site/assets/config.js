@@ -31,7 +31,9 @@ window.LM_CONFIG = {
    * 当前 1 = 全站按源站标价卖；只有首页「3折专区」里那批精选商品是 3 折（由 scripts/discount-deals.mjs 单独写进数据） */
   discountRate: 1,
   discountLabel: '',
-  freeShipThreshold: 0, // 0 = 全站免运费（运费恒为 0）
+  /* 运费：小计 ≥ freeShipThreshold 免运费，否则收 shippingFee */
+  freeShipThreshold: 100000,
+  shippingFee: 15000,
 
   /* ---- 进站弹窗（高 CTR 促销页）---- */
   promoModal: {
@@ -40,26 +42,27 @@ window.LM_CONFIG = {
     delayMs: 800,
     ttlHours: 6,
 
-    /* 文案（与首页唯一专区口径一致：70% 专区 = 付 70% = 减 30%，指向 #deals-70） */
+    /* 文案（与首页唯一专区口径一致：3折专区 = 付 30% = 减 70%，指向 #deals-30） */
     badge: 'Ưu Đãi Lớn Nhất Năm',
-    headline: 'DEAL 7 CHẤM — GIẢM 30%',
-    heroTitle: '30%',
+    headline: 'DEAL 3 CHẤM — GIẢM ĐẾN 70%',
+    heroTitle: '70%',
     heroTitleSub: 'OFF',
-    ribbon: 'Giá chỉ còn 70% — Săn ngay!',
+    ribbon: 'Giá chỉ từ 30% — Săn ngay!',
     script: 'Tuyển chọn mỗi ngày · số lượng có hạn',
     brand: 'LOTTE MART',
     countdownLabel: 'Ưu đãi kết thúc sau',
     cta: 'Săn ưu đãi ngay',
-    ctaHref: '/#deals-70',
+    ctaHref: '/#deals-30',
     dismiss: 'Để sau',
 
-    /* 卖点（CTR：免运费 + 当日送达 + 正品） */
+    /* 卖点（CTR：正品 + Grab 当日达 + 免运费门槛 + 快速送达） */
     sellPoints: [
       { icon: 'shield', text: 'Hàng chính hãng' },
-      { icon: 'truck', text: 'Miễn phí vận chuyển' },
-      { icon: 'clock', text: 'Giao trong ngày' },
+      { icon: 'truck', text: 'Grab giao trong ngày' },
+      { icon: 'tag', text: 'Freeship đơn từ 100.000 ₫' },
+      { icon: 'star', text: 'Giao nhanh 2 giờ' },
     ],
-    subPoints: 'Đơn từ 500.000 ₫ · Nội thành TP.HCM & Hà Nội',
+    subPoints: 'Đơn từ 100.000 ₫ được miễn phí vận chuyển · Nội thành TP.HCM & Hà Nội',
 
     /* 倒计时：1 小时，同一次会话内不重置 */
     countdown: {

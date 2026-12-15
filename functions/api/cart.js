@@ -1,17 +1,20 @@
 /**
  * GET /api/cart
  *
- * 契约 §5.2：结构必须与 window.__BP_CART__ 完全一致。
- * 数据源：客户端写在 lm_cart cookie 里的购物车快照（SameSite=Lax）。
+ * 契约 §5.2：结构与 window.__BP_CART__ 完全一致。
+ * 运费口径与前端一致：小计 ≥ FREE_SHIP_THRESHOLD 免运费，否则收 SHIPPING_FEE。
+ * （改门槛只改这里 + site/assets/config.js，两处必须同值）
  */
+const FREE_SHIP_THRESHOLD = 100000;
+const SHIPPING_FEE = 15000;
+
 const readCookie = (request, name) => {
   const raw = request.headers.get('Cookie') || '';
   const m = raw.match(new RegExp('(?:^|;\\s*)' + name + '=([^;]*)'));
   return m ? decodeURIComponent(m[1]) : '';
 };
 
-const fmtVnd = (n) =>
-  new Intl.NumberFormat('vi-VN').format(Math.round(Number(n) || 0)) + ' ₫';
+const fmtVnd = (n) => new Intl.NumberFormat('vi-VN').format(Math.round(Number(n) || 0)) + ' ₫';
 
 export async function onRequestGet({ request }) {
   let items = [];
@@ -47,12 +50,19 @@ export async function onRequestGet({ request }) {
       .toUpperCase()}`;
   }
 
-  const total = items.reduce((n, it) => n + it.price * it.qty, 0);
+  const subtotal = items.reduce((n, it) => n + it.price * it.qty, 0);
+  /* 空车不收运费；小计 ≥ 门槛免运费，否则收 SHIPPING_FEE */
+  const shipping = subtotal <= 0 || subtotal >= FREE_SHIP_THRESHOLD ? 0 : SHIPPING_FEE;
+  const total = subtotal + shipping;
 
   return Response.json(
     {
       order_number: order,
       currency: 'VND',
+      subtotal,
+      shipping,
+      shipping_fee: SHIPPING_FEE,
+      free_ship_threshold: FREE_SHIP_THRESHOLD,
       total,
       total_amount: fmtVnd(total),
       items: items.map((it) => ({ name: it.name, qty: it.qty, price: it.price })),

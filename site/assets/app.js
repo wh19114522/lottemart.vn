@@ -243,6 +243,18 @@
     },
   });
 
+  /* 运费：小计 ≥ freeShipThreshold 免运费，否则收 shippingFee（0 / 空车 / 未配置 = 免运费） */
+  LM.freeShipThreshold = () => Number((window.LM_CONFIG || {}).freeShipThreshold || 0);
+  LM.shippingFee = () => Number((window.LM_CONFIG || {}).shippingFee || 0);
+  LM.shipOf = (subtotal) => {
+    const free = LM.freeShipThreshold();
+    const sub = Number(subtotal) || 0;
+    if (free <= 0 || sub <= 0) return 0;
+    return sub >= free ? 0 : LM.shippingFee();
+  };
+  /* 还差多少免运费（已免则 0） */
+  LM.shipGap = (subtotal) => Math.max(0, LM.freeShipThreshold() - Number(subtotal || 0));
+
   const paintCount = () => {
     const n = cart.count();
     document.querySelectorAll('[data-cart-count]').forEach((el) => {
@@ -292,7 +304,7 @@
   LM.data = {
     menu: () => getJson('/data/menu.json'),
     home: () => getJson('/data/home.json'),
-    deals70: () => getJson('/data/deals70.json').catch(() => ({ items: [], ids: [] })),
+    deals30: () => getJson('/data/deals30.json').catch(() => ({ items: [], ids: [] })),
     meta: () => getJson('/data/meta.json'),
     search: () => getJson('/data/search.json'),
     cat: (id) => getJson(`/data/cat/${id}.json`).catch(() => ({ id, total: 0, items: [] })),

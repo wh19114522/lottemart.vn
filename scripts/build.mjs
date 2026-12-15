@@ -118,25 +118,25 @@ const main = () => {
   const vnd = (n) => new Intl.NumberFormat('vi-VN').format(Number(n) || 0) + '₫';
 
   const home = readDistJson('home.json', {});
-  const deals70 = readDistJson('deals70.json', { items: [] });
-  const items = (deals70.items || []).slice(0, 12);
+  const deals30 = readDistJson('deals30.json', { items: [] });
+  const items = (deals30.items || []).slice(0, 12);
   const cIdx = path.join(DIST, 'index.html');
-  if (fs.existsSync(cIdx) && (deals70.items || []).length) {
+  if (fs.existsSync(cIdx) && (deals30.items || []).length) {
     let h = fs.readFileSync(cIdx, 'utf8');
     const origin = SITE_ORIGIN;
     const title = 'LOTTE Mart Việt Nam — Đi chợ online, giao nhanh 2 giờ';
     const desc =
-      `Deal 7 Chấm — Giảm 30%: ${items
+      `Deal 3 Chấm — Giảm Đến 70%: ${items
         .slice(0, 5)
         .map((x) => x.n)
-        .join(', ')}… Cùng ${deals70.items.length} sản phẩm giảm giá, miễn phí vận chuyển nội thành TP.HCM & Hà Nội.`;
+        .join(', ')}… Cùng ${deals30.items.length} sản phẩm giảm giá, miễn phí vận chuyển nội thành TP.HCM & Hà Nội.`;
     const heroImg = (home.hero || [])[0]?.img || '/assets/promo-hero.jpg';
 
     const ld = {
       '@context': 'https://schema.org',
       '@type': 'ItemList',
-      name: deals70.title || 'Deal 7 Chấm — Giảm 30%',
-      numberOfItems: deals70.items.length,
+      name: deals30.title || 'Deal 3 Chấm — Giảm Đến 70%',
+      numberOfItems: deals30.items.length,
       itemListElement: items.map((x, i) => ({
         '@type': 'ListItem',
         position: i + 1,
@@ -151,23 +151,34 @@ const main = () => {
     };
 
     /* 首屏兜底：JS 没跑 / 跑超时，爬虫也能读到真实文字与价格 */
-    const ssrBlock = `<div class="container lm-ssr"><h1>${esc(deals70.title || 'Deal 7 Chấm — Giảm 30%')}</h1>
-<p class="lm-ssr-sub">${esc(deals70.subtitle || '')}</p>
+    const ssrBlock = `<div class="container lm-ssr"><h1>${esc(deals30.title || 'Deal 3 Chấm — Giảm Đến 70%')}</h1>
+<p class="lm-ssr-sub">${esc(deals30.subtitle || '')}</p>
 <ul class="lm-ssr-list">${items
       .map((x) => `<li><a href="${esc(x.u)}">${esc(x.n)}</a> — <strong>${vnd(x.p)}</strong> <del>${vnd(x.l)}</del></li>`)
       .join('')}</ul>
 <p>LOTTE Mart Việt Nam — Đi chợ online, giao nhanh 2 giờ. Miễn phí vận chuyển nội thành TP.HCM &amp; Hà Nội.</p></div>`;
+
+    /* 先按行剔除模板里已有的 description / og:* / twitter:* / canonical，避免重复标签 */
+    h = h
+      .split('\n')
+      .filter(
+        (line) =>
+          !/^\s*<meta\s+(?:name="description"|property="og:[^"]+"|name="twitter:[^"]+")/i.test(line) &&
+          !/^\s*<link\s+rel="canonical"/i.test(line)
+      )
+      .join('\n');
 
     h = h
       .replace(/<title>.*?<\/title>/is, `<title>${esc(title)}</title>`)
       .replace(
         '</head>',
         `  <meta name="description" content="${esc(desc)}">
-  <meta property="og:title" content="LOTTE Mart Việt Nam — Deal 7 Chấm Giảm 30%">
+  <meta property="og:title" content="LOTTE Mart Việt Nam — Deal 3 Chấm Giảm Đến 70%">
   <meta property="og:description" content="${esc(desc)}">
   <meta property="og:image" content="${esc(heroImg)}">
   <meta property="og:url" content="${origin}/">
   <meta property="og:site_name" content="LOTTE Mart Việt Nam">
+  <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="${esc(heroImg)}">
   <link rel="canonical" href="${origin}/">
@@ -257,7 +268,7 @@ const main = () => {
       return 0;
     }
   };
-  const deal70Count = countDealItems('deals70.json');
+  const deal30Count = countDealItems('deals30.json');
   const stamp = {
     commit,
     builtAt: new Date().toISOString(),
@@ -267,9 +278,11 @@ const main = () => {
       safePage: false,
       cloak: false,
       discountRate: cfgRate,
-      discountScope: cfgRate < 1 ? 'site-wide' : `deals-only(${deal70Count})`,
-      freeShipping: true,
-      deals70: deal70Count,
+      discountScope: cfgRate < 1 ? 'site-wide' : `deals-only(${deal30Count})`,
+      freeShipping: false,
+      freeShipThreshold: 100000,
+      shippingFee: 15000,
+      deals30: deal30Count,
       ssr: true,
       sitemap: true,
     },

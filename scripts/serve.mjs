@@ -88,6 +88,10 @@ const sendFile = (res, file, extra = {}) => {
 };
 
 /* ---------------------------------------------------------------- Functions 等价实现 */
+/* 运费口径：与 site/assets/config.js 的 freeShipThreshold / shippingFee 必须同值 */
+const FREE_SHIP_THRESHOLD = 100000;
+const SHIPPING_FEE = 15000;
+
 const apiCart = (req, res) => {
   let items = [];
   try {
@@ -111,12 +115,18 @@ const apiCart = (req, res) => {
   const order =
     readCookie(req, 'lm_ord') ||
     `ORD-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
-  const total = items.reduce((n, it) => n + it.price * it.qty, 0);
+  const subtotal = items.reduce((n, it) => n + it.price * it.qty, 0);
+  const shipping = subtotal <= 0 || subtotal >= FREE_SHIP_THRESHOLD ? 0 : SHIPPING_FEE;
+  const total = subtotal + shipping;
   sendJson(
     res,
     {
       order_number: order,
       currency: 'VND',
+      subtotal,
+      shipping,
+      shipping_fee: SHIPPING_FEE,
+      free_ship_threshold: FREE_SHIP_THRESHOLD,
       total,
       total_amount: fmtVnd(total),
       items: items.map((it) => ({ name: it.name, qty: it.qty, price: it.price })),

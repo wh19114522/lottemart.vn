@@ -36,16 +36,20 @@
   <span class="now">${LM.money(price)}</span>
   ${off > 0 && list > price ? `<span class="old">${LM.money(list)}</span><span class="off">-${off}%</span>` : ''}
 </div>
-<p class="lm-pd-note">Giá sản phẩm đã gồm VAT. Miễn phí vận chuyển toàn quốc, không phụ phí.</p>
+<p class="lm-pd-note">Giá sản phẩm đã gồm VAT. Miễn phí vận chuyển cho đơn từ ${LM.money(LM.freeShipThreshold?.() || 100000)}.</p>
 
 <div class="lm-pd-perks">
   <div class="lm-pd-perk">
     <span class="ic">${LM.icon('truck')}</span>
-    <div><b>Miễn phí vận chuyển</b><span>Toàn quốc, không giới hạn đơn tối thiểu</span></div>
+    <div><b>Freeship đơn từ ${LM.money(LM.freeShipThreshold?.() || 100000)}</b><span>Đơn dưới mức này phí vận chuyển ${LM.money(LM.shippingFee?.() || 15000)}</span></div>
   </div>
   <div class="lm-pd-perk">
-    <span class="ic">${LM.icon('clock')}</span>
-    <div><b>Giao trong ngày</b><span>Nội thành TP.HCM &amp; Hà Nội</span></div>
+    <span class="ic">${LM.icon('star')}</span>
+    <div><b>Grab giao trong ngày</b><span>Nội thành TP.HCM &amp; Hà Nội</span></div>
+  </div>
+  <div class="lm-pd-perk">
+    <span class="ic">${LM.icon('tag')}</span>
+    <div><b>Giao nhanh 2 giờ</b><span>Đặt trước 20:00 trong ngày</span></div>
   </div>
 </div>
 

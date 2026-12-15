@@ -46,7 +46,7 @@
 </section>`;
   };
 
-  /* ---------------- 70% 专区（人工精选，data/deals70.json；原 30%/50% 已并入） ---------------- */
+  /* ---------------- 3折专区（人工精选，data/deals30.json；付 30% = 减 70%） ---------------- */
   const dealsHtml = (deals, variant) => {
     if (!deals || !(deals.items || []).length) return '';
     const vid = variant ? `deals-${variant}` : 'deals';
@@ -69,7 +69,7 @@
 </section>`;
   };
 
-  const render = (home, deals70) => {
+  const render = (home, deals30) => {
     const main = $('.lm-main');
     if (!main) return;
 
@@ -126,9 +126,9 @@
   }
 </div>`);
 
-    // 商品区块（70% 专区排最前；原 30%/50% 两档已并入，单专区口径）
-    const deals70Block = dealsHtml(deals70, '70');
-    if (deals70Block) html.push(`<div class="container">${deals70Block}</div>`);
+    // 商品区块（3折专区）
+    const deals30Block = dealsHtml(deals30, '30');
+    if (deals30Block) html.push(`<div class="container">${deals30Block}</div>`);
 
     for (const sec of home.sections || []) {
       html.push(`<div class="container">${sectionHtml(sec)}</div>`);
@@ -227,9 +227,9 @@
     window.__homeState = 'boot';
     if (main) main.innerHTML = `<div class="container" style="padding-top:16px"><div class="lm-skel" style="height:320px;border-radius:12px"></div></div>`;
     try {
-      const [home, deals70] = await Promise.all([LM.data.home(), LM.data.deals70()]);
+      const [home, deals30] = await Promise.all([LM.data.home(), LM.data.deals30()]);
       window.__homeState = 'data:' + (home.sections || []).length;
-      render(home, deals70);
+      render(home, deals30);
       window.__homeState = 'rendered';
     } catch (e) {
       window.__homeState = 'error:' + (e && e.message);

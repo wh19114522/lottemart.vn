@@ -142,6 +142,15 @@ const main = async () => {
     ok('/api/cart 字段齐全', ['order_number', 'currency', 'total', 'total_amount', 'items', 'locale'].every((k) => k in cj));
     ok('/api/cart.currency = VND', cj.currency === 'VND', cj.currency);
     ok('/api/cart.total 是整数', Number.isInteger(cj.total), String(cj.total));
+  /* 运费规则：小计 ≥ 100.000₫ 免运费，否则 15.000₫；total = subtotal + shipping */
+  {
+    const sub = Number(cj.subtotal);
+    const ship = Number(cj.shipping);
+    const expect = sub <= 0 || sub >= 100000 ? 0 : 15000;
+    ok('运费规则（满 100.000₫ 免运，否则 15.000₫）', ship === expect, `subtotal=${sub} shipping=${ship} 期望=${expect}`);
+    ok('total = subtotal + shipping', Number(cj.total) === sub + ship, `${cj.total} = ${sub} + ${ship}`);
+    ok('免费门槛字段暴露给前端', Number(cj.free_ship_threshold) === 100000 && Number(cj.shipping_fee) === 15000);
+  }
   }
 
   const orderNo = 'ORD-VERIFY-0001';
@@ -206,33 +215,33 @@ const main = async () => {
   ok('首页有优惠券', (home.coupons || []).length > 0, String((home.coupons || []).length));
 
   /* ---------------- 70% 专区（首页唯一推广轨道，原 30%/50% 已并入） ---------------- */
-  const d70 = JSON.parse((await head('/data/deals70.json')).text);
-  ok('70%专区数据可取', Array.isArray(d70.items) && d70.items.length > 0, `items=${(d70.items || []).length}`);
-  ok('70%专区标题/副标题存在', Boolean(d70.title) && Boolean(d70.subtitle), `${d70.title} / ${d70.subtitle}`);
+  const d30 = JSON.parse((await head('/data/deals30.json')).text);
+  ok('3折专区数据可取', Array.isArray(d30.items) && d30.items.length > 0, `items=${(d30.items || []).length}`);
+  ok('3折专区标题/副标题存在', Boolean(d30.title) && Boolean(d30.subtitle), `${d30.title} / ${d30.subtitle}`);
   ok(
-    '70%专区每张卡字段齐全',
-    (d70.items || []).every((x) => x.i && x.n && x.u && /^\/vi-nsg\/product\//.test(x.u) && x.p > 0)
+    '3折专区每张卡字段齐全',
+    (d30.items || []).every((x) => x.i && x.n && x.u && /^\/vi-nsg\/product\//.test(x.u) && x.p > 0)
   );
   ok(
-    '70%专区全部商品 = 标价 70%（统一折扣，无混档）',
-    (d70.items || []).every((x) => Math.abs(x.p / x.l - 0.7) < 0.04),
-    (d70.items || [])
-      .filter((x) => Math.abs(x.p / x.l - 0.7) >= 0.04)
+    '3折专区全部商品 = 标价 30%（统一折扣，无混档）',
+    (d30.items || []).every((x) => Math.abs(x.p / x.l - 0.3) < 0.04),
+    (d30.items || [])
+      .filter((x) => Math.abs(x.p / x.l - 0.3) >= 0.04)
       .map((x) => `${x.i}:${x.p}/${x.l}`)
       .join(', ') || 'ok'
   );
-  const dealShard = JSON.parse((await head(`/data/p/${Number(d70.items[0].i) % 100}.json`)).text);
-  ok('70%专区商品有详情页数据', Boolean(dealShard[String(d70.items[0].i)]), `id=${d70.items[0].i}`);
+  const dealShard = JSON.parse((await head(`/data/p/${Number(d30.items[0].i) % 100}.json`)).text);
+  ok('3折专区商品有详情页数据', Boolean(dealShard[String(d30.items[0].i)]), `id=${d30.items[0].i}`);
   ok(
-    '70%专区商品详情页价格与卡片一致',
-    (dealShard[String(d70.items[0].i)] || {}).price === d70.items[0].p,
-    `${(dealShard[String(d70.items[0].i)] || {}).price}/${d70.items[0].p}`
+    '3折专区商品详情页价格与卡片一致',
+    (dealShard[String(d30.items[0].i)] || {}).price === d30.items[0].p,
+    `${(dealShard[String(d30.items[0].i)] || {}).price}/${d30.items[0].p}`
   );
 
   /* 旧的 30%/50% 专区文件必须已下线 */
   ok('旧 3折专区数据已下线（/data/deals.json → 404）', (await head('/data/deals.json')).status === 404);
   ok('旧 5折专区数据已下线（/data/deals50.json → 404）', (await head('/data/deals50.json')).status === 404);
-  ok('70%专区清单无重复 id', new Set((d70.items || []).map((x) => String(x.i))).size === (d70.items || []).length);
+  ok('3折专区清单无重复 id', new Set((d30.items || []).map((x) => String(x.i))).size === (d30.items || []).length);
 
   /* ---------------- SSR / SEO 注入（爬虫不执行 JS 也能读到内容） ---------------- */
   section('SEO / SSR 注入');
@@ -251,10 +260,10 @@ const main = async () => {
   }
   ok('首页有 JSON-LD', /application\/ld\+json/.test(idxHome));
   ok('首页静态 HTML 里有真实商品文本（无需 JS）', /lm-ssr-list/.test(idxHome) && /₫/.test(idxHome));
-  ok('首页静态 HTML 里商品名来自 deals70', (d70.items || []).some((x) => idxHome.includes(String(x.n).slice(0, 20))));
+  ok('首页静态 HTML 里商品名来自 deals30', (d30.items || []).some((x) => idxHome.includes(String(x.n).slice(0, 20))));
 
-  const demoId = String(d70.items[0].i);
-  const demoUrl = d70.items[0].u;
+  const demoId = String(d30.items[0].i);
+  const demoUrl = d30.items[0].u;
   const phtml = (await head(demoUrl)).text;
   ok('商品页静态 HTML 有 <h1> 商品名', /<h1>[^<]+<\/h1>/.test(phtml), demoUrl);
   ok('商品页静态 HTML 有价格', /<strong>\d[\d.]*₫<\/strong>/.test(phtml));

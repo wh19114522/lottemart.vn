@@ -3,10 +3,10 @@
   const LM = window.LM || {};
   const esc = (s) => LM.esc(s);
   const $ = (s, r) => (r || document).querySelector(s);
-  /* 运费：默认 0 = 全站免运费；要恢复「满额免运费」把 config.js 的 freeShipThreshold 改成门槛 + 这里给 SHIP_FEE */
-  const FREE = Number((window.LM_CONFIG || {}).freeShipThreshold || 0);
-  const SHIP_FEE = Number((window.LM_CONFIG || {}).shippingFee || 0);
-  const shipOf = (total) => (FREE <= 0 || total >= FREE ? 0 : SHIP_FEE);
+  /* 运费：小计 ≥ freeShipThreshold 免运费，否则 shippingFee（逻辑统一在 LM.shipOf） */
+  const FREE = LM.freeShipThreshold();
+  const SHIP_FEE = LM.shippingFee();
+  const shipOf = (total) => LM.shipOf(total);
 
   const render = () => {
     const items = LM.cart.all();
@@ -57,6 +57,7 @@
     const listTotal = LM.cart.listTotal();
     const saved = Math.max(0, listTotal - total);
     const ship = shipOf(total);
+    const gap = LM.shipGap(total);
 
     summary.innerHTML = `
 <div class="lm-summary">
@@ -66,7 +67,11 @@
   <div class="line"><span>Phí vận chuyển</span><b>${ship ? LM.money(ship) : 'Miễn phí'}</b></div>
   <div class="total"><span>Tổng cộng</span><b>${LM.money(total + ship)}</b></div>
   <a class="btn btn-block btn-lg" href="/checkout">Tiến hành thanh toán</a>
-  <p class="note">Miễn phí giao hàng toàn quốc</p>
+  <p class="note">${
+    gap > 0
+      ? `Mua thêm <b>${LM.money(gap)}</b> để được <b>miễn phí vận chuyển</b> (đơn từ ${LM.money(FREE)})`
+      : `Đơn hàng đã được <b>miễn phí vận chuyển</b> 🎉`
+  }</p>
 </div>`;
 
     wire();

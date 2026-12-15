@@ -160,10 +160,10 @@ const main = async () => {
       })(),
     };
   `);
-  ok('70%专区渲染（首屏）', deals.exists && deals.cards >= 3, `cards=${deals.cards} title=${deals.title.slice(0, 28)}`);
-  ok('70%专区有副标题与商品数角标', deals.sub.length > 0 && /sản phẩm/.test(deals.badge), `${deals.badge} / ${deals.sub.slice(0, 24)}`);
-  ok('70%专区商品可点进详情页', /^\/vi-nsg\/product\//.test(deals.firstHref), deals.firstHref);
-  ok('专区卡片 = 70% 价 + 划线原价 + -30%', Boolean(deals.firstOld) && /30%/.test(deals.firstOff), `${deals.firstPrice} / ${deals.firstOld} / ${deals.firstOff}`);
+  ok('3折专区渲染（首屏）', deals.exists && deals.cards >= 3, `cards=${deals.cards} title=${deals.title.slice(0, 28)}`);
+  ok('3折专区有副标题与商品数角标', deals.sub.length > 0 && /sản phẩm/.test(deals.badge), `${deals.badge} / ${deals.sub.slice(0, 24)}`);
+  ok('3折专区商品可点进详情页', /^\/vi-nsg\/product\//.test(deals.firstHref), deals.firstHref);
+  ok('专区卡片 = 30% 价 + 划线原价 + -70%', Boolean(deals.firstOld) && /70%/.test(deals.firstOff), `${deals.firstPrice} / ${deals.firstOld} / ${deals.firstOff}`);
   const rail = async (variant, dataPath) => ev(`
     const data = await fetch('${dataPath}').then(r=>r.json()).catch(()=>({items:[]}));
     const sec = document.querySelector('.lm-deals--${variant}');
@@ -174,20 +174,20 @@ const main = async () => {
       names: sec ? [...sec.querySelectorAll('.lm-card')].map(c=>c.textContent).join(' | ') : '',
       offs, off: offs[0] || '' };
   `);
-  const deals70 = await rail('70', '/data/deals70.json');
+  const deals30 = await rail('30', '/data/deals30.json');
   ok(
-    `70%专区渲染（${deals70.want} 款、-30%）`,
-    deals70.exists && deals70.want > 0 && deals70.cards === deals70.want && /30%/.test(deals70.offs.join(',')),
-    JSON.stringify({ cards: deals70.cards, want: deals70.want, offs: deals70.offs.join(',') })
+    `3折专区渲染（${deals30.want} 款、-70%）`,
+    deals30.exists && deals30.want > 0 && deals30.cards === deals30.want && /70%/.test(deals30.offs.join(',')),
+    JSON.stringify({ cards: deals30.cards, want: deals30.want, offs: deals30.offs.join(',') })
   );
-  ok('70%专区含 Sò Điệp Nhật Vân（1672）', /Điệp/.test(deals70.names), deals70.names.slice(-120));
-  ok('70%专区含合并进来的 Samyang 拌面（9305）', /Samyang/.test(deals70.names), deals70.names.slice(0, 120));
-  ok('70%专区含合并进来的鸡蛋（233593，原 3 折区）', /Trứng Gà/.test(deals70.names));
+  ok('3折专区含 Sò Điệp Nhật Vân（1672）', /Điệp/.test(deals30.names), deals30.names.slice(-120));
+  ok('3折专区含 Samyang 拌面（9305）', /Samyang/.test(deals30.names), deals30.names.slice(0, 120));
+  ok('3折专区含鸡蛋（233593）', /Trứng Gà/.test(deals30.names));
   const ghost = await ev(`
-    return { d50: !!document.querySelector('.lm-deals--50'), d3: !!document.querySelector('.lm-deals:not(.lm-deals--70)'),
+    return { d50: !!document.querySelector('.lm-deals--50'), d3: !!document.querySelector('.lm-deals:not(.lm-deals--30)'),
       total: document.querySelectorAll('.lm-deals').length };
   `);
-  ok('首页只剩一个推广专区（旧 30%/50% 专区已撤）', ghost.d50 === false && ghost.d3 === false && ghost.total === 1, JSON.stringify(ghost));
+  ok('首页只剩一个推广专区（只保留 3 折档）', ghost.d50 === false && ghost.d3 === false && ghost.total === 1, JSON.stringify(ghost));
   ok('其它轨道商品不打折（无 -70% 角标）', deals.normalPrice.off === false, JSON.stringify(deals.normalPrice));
 
   const pv = await ev(`return (window.LM.pixel.log||[]).filter(x=>x.name==='PageView').length;`);
@@ -207,9 +207,9 @@ const main = async () => {
     };
   `);
   ok('弹窗商品拼贴 ≥ 2 张', promoUi.prod >= 2, String(promoUi.prod));
-  ok('卖点 3 条（正品/免运费/当日送达）', promoUi.points === 3, String(promoUi.points));
+  ok('卖点 4 条（正品/Grab 当日达/满额免运费/2 小时达）', promoUi.points === 4, String(promoUi.points));
   ok('倒计时 1 小时以内', /^\d{2}$/.test(promoUi.h) && /^\d{2}$/.test(promoUi.m) && /^\d{2}$/.test(promoUi.s), `${promoUi.h}:${promoUi.m}:${promoUi.s}`);
-  ok('弹窗大标题与新折扣口径一致（30% OFF）', promoUi.title.includes('30'), promoUi.title);
+  ok('弹窗大标题与新折扣口径一致（70% OFF）', promoUi.title.includes('70'), promoUi.title);
   ok('弹窗 CTA 有文案（Săn）', /Săn/i.test(promoUi.cta), promoUi.cta);
   await ev(`document.querySelector('[data-promo-modal] [data-modal-close]')?.click(); return 1;`);
 
@@ -247,7 +247,11 @@ const main = async () => {
     const txt = box ? box.textContent.replace(/\\s+/g,' ').trim() : '';
     return { exists: !!box, items: box ? box.querySelectorAll('.lm-pd-perk').length : 0, txt };
   `);
-  ok('详情页有「免运费 + 当日达」承诺', perks.exists && perks.items >= 2 && /Miễn phí vận chuyển/.test(perks.txt) && /Giao trong ngày/.test(perks.txt), perks.txt.slice(0, 90));
+  ok(
+    '详情页有「满 10 万免运 + Grab 当日达」承诺',
+    perks.exists && perks.items >= 3 && /Freeship/i.test(perks.txt) && /100\.000/.test(perks.txt) && /Grab/i.test(perks.txt),
+    perks.txt.slice(0, 110)
+  );
   ok('图集缩略图 >= 1', pd.thumbs >= 1, String(pd.thumbs));
   ok('详情选项卡 3 个', pd.tabs === 3, String(pd.tabs));
   ok('评价区存在', pd.rev);
@@ -317,8 +321,17 @@ const main = async () => {
   `);
   ok('购物车行渲染', cartInfo.rows > 0, String(cartInfo.rows));
   ok('合计显示', Boolean(cartInfo.total), cartInfo.total);
-  ok('运费行显示「Miễn phí」', cartInfo.lines.some((l) => /Phí vận chuyển/i.test(l) && /Miễn phí/i.test(l)), cartInfo.lines.join(' | '));
-  ok('全站免运费（合计 = 商品小计）', cartInfo.sum > 0 && cartInfo.sum === cartInfo.itemsSum, `${cartInfo.sum}/${cartInfo.itemsSum}`);
+  ok('运费行存在', cartInfo.lines.some((l) => /Phí vận chuyển/i.test(l)), cartInfo.lines.join(' | '));
+  {
+    /* 满 100.000₫ 免运费，否则 15.000₫ */
+    const expectShip = cartInfo.itemsSum >= 100000 ? 0 : 15000;
+    const shipLine = cartInfo.lines.find((l) => /Phí vận chuyển/i.test(l)) || '';
+    const shownFree = /Miễn phí/i.test(shipLine);
+    const shownFee = Number((shipLine.match(/([\d.]+)\s*₫/) || [])[1]?.replace(/\./g, '')) || 0;
+    if (expectShip === 0) ok('小计 ≥ 100.000₫ → 免运费', shownFree, `${cartInfo.itemsSum} / ${shipLine}`);
+    else ok(`小计 < 100.000₫ → 收 15.000₫ 运费`, shownFee === 15000, `${cartInfo.itemsSum} / ${shipLine}`);
+    ok('合计 = 商品小计 + 运费', cartInfo.sum === cartInfo.itemsSum + expectShip, `${cartInfo.sum} = ${cartInfo.itemsSum} + ${expectShip}`);
+  }
 
   /* ---------------------------------------------------------------- 结账页 */
   console.log('\n7. 结账页');

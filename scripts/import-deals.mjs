@@ -26,10 +26,10 @@ const arg = (name, def) => {
   return hit ? hit.slice(name.length + 3) : def;
 };
 const LIST = path.join(ROOT, arg('list', 'deals.txt'));
-const OUT_FILE = arg('out', 'deals70.json');
+const OUT_FILE = arg('out', 'deals30.json');
 const SHARDS = 100;
 
-const DEALS_TITLE = arg('title', 'Deal 7 Chấm — Giảm 30%');
+const DEALS_TITLE = arg('title', 'Deal 3 Chấm — Giảm Đến 70%');
 const DEALS_SUBTITLE = arg('subtitle', 'Chỉ còn 30% giá gốc · số lượng có hạn, nhanh tay kẻo lỡ');
 
 /* 售价口径：与全站一致 = 标价 × RATE（取整到 100₫）。改 rate 请同步 config.js 的 discountRate */
