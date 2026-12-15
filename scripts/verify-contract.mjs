@@ -238,9 +238,11 @@ const main = async () => {
     `${(dealShard[String(d30.items[0].i)] || {}).price}/${d30.items[0].p}`
   );
 
-  /* 旧的 30%/50% 专区文件必须已下线 */
-  ok('旧 5折专区数据已下线（/data/deals.json → 404）', (await head('/data/deals.json')).status === 404);
-  ok('旧 3折专区数据已下线（/data/deals30.json → 404）', (await head('/data/deals30.json')).status === 404);
+  /* 旧的专区数据文件必须已下线。
+     注意：/data/* 是 max-age=600 的边缘缓存，旧文件在缓存过期前仍会命中，所以带 cache-buster 测真实源。 */
+  const bust = `?cb=${Date.now()}`;
+  ok('旧 deals.json 已下线（404）', (await head('/data/deals.json' + bust)).status === 404);
+  ok('旧 deals30.json 已下线（404）', (await head('/data/deals30.json' + bust)).status === 404);
   ok('5折专区清单无重复 id', new Set((d30.items || []).map((x) => String(x.i))).size === (d30.items || []).length);
 
   /* ---------------- SSR / SEO 注入（爬虫不执行 JS 也能读到内容） ---------------- */
@@ -324,8 +326,11 @@ const main = async () => {
   ok('爬虫 UA 也直接出真站', /LOTTE/i.test(botHome.text) && !/Online Store/i.test(botHome.text));
   const jpData = await head('/data/home.json?country=JP');
   ok('商品数据对海外可见（不再 404）', jpData.status === 200, `status=${jpData.status}`);
+  /* /safe 在 public/_redirects 里配的是 302 → 首页（老书签不落 404），
+     所以这里断言「不再提供安全页内容」，允许 302/404 两种形态。 */
   const safeGone = await head('/safe');
-  ok('安全页已删除（404）', safeGone.status === 404, `status=${safeGone.status}`);
+  ok('不再提供安全页（302 回首页 或 404）', safeGone.status === 302 || safeGone.status === 404, `status=${safeGone.status}`);
+  ok('安全页响应里没有安全页正文', !/Terms of Service|Online Store/i.test(safeGone.text || ''), (safeGone.text || '').slice(0, 40));
 
   /* ---------------- 11. 头/缓存 ---------------- */
   section('12. 响应头与缓存');
