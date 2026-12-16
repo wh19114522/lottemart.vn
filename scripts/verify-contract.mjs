@@ -142,14 +142,13 @@ const main = async () => {
     ok('/api/cart 字段齐全', ['order_number', 'currency', 'total', 'total_amount', 'items', 'locale'].every((k) => k in cj));
     ok('/api/cart.currency = VND', cj.currency === 'VND', cj.currency);
     ok('/api/cart.total 是整数', Number.isInteger(cj.total), String(cj.total));
-  /* 运费规则：小计 ≥ 100.000₫ 免运费，否则 15.000₫；total = subtotal + shipping */
+  /* 运费口径：全站免运费（门槛 0 = 不设限，shipping 恒为 0）；total = subtotal + shipping */
   {
     const sub = Number(cj.subtotal);
     const ship = Number(cj.shipping);
-    const expect = sub <= 0 || sub >= 100000 ? 0 : 15000;
-    ok('运费规则（满 100.000₫ 免运，否则 15.000₫）', ship === expect, `subtotal=${sub} shipping=${ship} 期望=${expect}`);
+    ok('全站免运费（shipping 恒为 0）', ship === 0, `subtotal=${sub} shipping=${ship}`);
     ok('total = subtotal + shipping', Number(cj.total) === sub + ship, `${cj.total} = ${sub} + ${ship}`);
-    ok('免费门槛字段暴露给前端', Number(cj.free_ship_threshold) === 100000 && Number(cj.shipping_fee) === 15000);
+    ok('门槛字段为 0（不设免运门槛）', Number(cj.free_ship_threshold) === 0 && Number(cj.shipping_fee) === 0);
   }
   }
 

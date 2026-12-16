@@ -31,9 +31,10 @@ window.LM_CONFIG = {
    * 当前 1 = 全站按源站标价卖；只有首页「5折专区」里那批精选商品是 3 折（由 scripts/discount-deals.mjs 单独写进数据） */
   discountRate: 1,
   discountLabel: '',
-  /* 运费：小计 ≥ freeShipThreshold 免运费，否则收 shippingFee */
-  freeShipThreshold: 100000,
-  shippingFee: 15000,
+  /* 运费：全站免运费（freeShipThreshold = 0 表示不设门槛，运费恒为 0）
+   * 要恢复「满额免运费」：把 freeShipThreshold 改成门槛、shippingFee 改成费用即可，代码无需改动 */
+  freeShipThreshold: 0,
+  shippingFee: 0,
 
   /* ---- 进站弹窗（高 CTR 促销页）---- */
   promoModal: {
@@ -55,14 +56,14 @@ window.LM_CONFIG = {
     ctaHref: '/#deals-50',
     dismiss: 'Để sau',
 
-    /* 卖点（CTR：正品 + Grab 当日达 + 免运费门槛 + 快速送达） */
+    /* 卖点（CTR：正品 + Grab 当日达 + 全站免运费 + 快速送达） */
     sellPoints: [
       { icon: 'shield', text: 'Hàng chính hãng' },
       { icon: 'truck', text: 'Grab giao trong ngày' },
-      { icon: 'tag', text: 'Freeship đơn từ 100.000 ₫' },
+      { icon: 'tag', text: 'Miễn phí vận chuyển' },
       { icon: 'star', text: 'Giao nhanh 2 giờ' },
     ],
-    subPoints: 'Đơn từ 100.000 ₫ được miễn phí vận chuyển · Nội thành TP.HCM & Hà Nội',
+    subPoints: 'Miễn phí vận chuyển toàn quốc · Nội thành TP.HCM & Hà Nội',
 
     /* 倒计时：1 小时，同一次会话内不重置 */
     countdown: {

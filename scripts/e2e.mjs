@@ -212,7 +212,7 @@ const main = async () => {
     };
   `);
   ok('弹窗商品拼贴 ≥ 2 张', promoUi.prod >= 2, String(promoUi.prod));
-  ok('卖点 4 条（正品/Grab 当日达/满额免运费/2 小时达）', promoUi.points === 4, String(promoUi.points));
+  ok('卖点 4 条（正品/Grab 当日达/全站免运费/2 小时达）', promoUi.points === 4, String(promoUi.points));
   ok('倒计时 1 小时以内', /^\d{2}$/.test(promoUi.h) && /^\d{2}$/.test(promoUi.m) && /^\d{2}$/.test(promoUi.s), `${promoUi.h}:${promoUi.m}:${promoUi.s}`);
   ok('弹窗大标题与新折扣口径一致（50% OFF）', promoUi.title.includes('50'), promoUi.title);
   ok('弹窗 CTA 有文案（Săn）', /Săn/i.test(promoUi.cta), promoUi.cta);
@@ -253,8 +253,8 @@ const main = async () => {
     return { exists: !!box, items: box ? box.querySelectorAll('.lm-pd-perk').length : 0, txt };
   `);
   ok(
-    '详情页有「满 10 万免运 + Grab 当日达」承诺',
-    perks.exists && perks.items >= 3 && /Freeship/i.test(perks.txt) && /100\.000/.test(perks.txt) && /Grab/i.test(perks.txt),
+    '详情页有「免运费 + Grab 当日达」承诺',
+    perks.exists && perks.items >= 3 && /Miễn phí vận chuyển/i.test(perks.txt) && /Grab/i.test(perks.txt),
     perks.txt.slice(0, 110)
   );
   ok('图集缩略图 >= 1', pd.thumbs >= 1, String(pd.thumbs));
@@ -328,14 +328,10 @@ const main = async () => {
   ok('合计显示', Boolean(cartInfo.total), cartInfo.total);
   ok('运费行存在', cartInfo.lines.some((l) => /Phí vận chuyển/i.test(l)), cartInfo.lines.join(' | '));
   {
-    /* 满 100.000₫ 免运费，否则 15.000₫ */
-    const expectShip = cartInfo.itemsSum >= 100000 ? 0 : 15000;
+    /* 全站免运费：无论小计多少，运费行都显示「Miễn phí」，合计 = 商品小计 */
     const shipLine = cartInfo.lines.find((l) => /Phí vận chuyển/i.test(l)) || '';
-    const shownFree = /Miễn phí/i.test(shipLine);
-    const shownFee = Number((shipLine.match(/([\d.]+)\s*₫/) || [])[1]?.replace(/\./g, '')) || 0;
-    if (expectShip === 0) ok('小计 ≥ 100.000₫ → 免运费', shownFree, `${cartInfo.itemsSum} / ${shipLine}`);
-    else ok(`小计 < 100.000₫ → 收 15.000₫ 运费`, shownFee === 15000, `${cartInfo.itemsSum} / ${shipLine}`);
-    ok('合计 = 商品小计 + 运费', cartInfo.sum === cartInfo.itemsSum + expectShip, `${cartInfo.sum} = ${cartInfo.itemsSum} + ${expectShip}`);
+    ok('运费行显示「Miễn phí」（全站免运，无门槛）', /Miễn phí/i.test(shipLine), `${cartInfo.itemsSum} / ${shipLine}`);
+    ok('合计 = 商品小计（不收运费）', cartInfo.sum === cartInfo.itemsSum, `${cartInfo.sum} = ${cartInfo.itemsSum}`);
   }
 
   /* ---------------------------------------------------------------- 结账页 */

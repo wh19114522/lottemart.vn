@@ -68,9 +68,9 @@
   <div class="total"><span>Tổng cộng</span><b>${LM.money(total + ship)}</b></div>
   <a class="btn btn-block btn-lg" href="/checkout">Tiến hành thanh toán</a>
   <p class="note">${
-    gap > 0
+    FREE > 0 && gap > 0
       ? `Mua thêm <b>${LM.money(gap)}</b> để được <b>miễn phí vận chuyển</b> (đơn từ ${LM.money(FREE)})`
-      : `Đơn hàng đã được <b>miễn phí vận chuyển</b> 🎉`
+      : `<b>Miễn phí vận chuyển</b> toàn quốc cho mọi đơn hàng 🎉`
   }</p>
 </div>`;
 

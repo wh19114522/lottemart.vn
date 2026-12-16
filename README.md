@@ -53,7 +53,7 @@
 | 商品拼贴 | 自动取首页促销区块前 3 个真实商品图（左倾/右倾错位叠放）；也可在 `productIds: []` 里写死 3 个商品 id |
 | 信任带 | `Hàng chính hãng` · `Miễn phí vận chuyển` · `Giao trong ngày`（图标 + 文案可在 `sellPoints` 改） |
 | 倒计时 | `Ưu đãi kết thúc sau` + `HH:MM:SS`，默认 **1 小时**（`countdown.durationMs`），`persist: 'session'` 本次会话不重置 |
-| 卖点副行 | `Hàng ngàn sản phẩm giảm 50% · số lượng có hạn`（`script`）+ `Đơn từ 100.000 ₫ · Nội thành TP.HCM & Hà Nội`（`subPoints`） |
+| 卖点副行 | `Hàng ngàn sản phẩm giảm 50% · số lượng có hạn`（`script`）+ `Miễn phí vận chuyển toàn quốc · Nội thành TP.HCM & Hà Nội`（`subPoints`） |
 | 动作 | 红色 `Săn ưu đãi ngay →`（跳 `ctaHref`）+ 灰色 `Để sau` + 右上白底红字 `×` |
 | 频次 | 关掉后 `ttlHours: 6` 内不再弹；`pages` 控制出现在哪些页面 |
 
@@ -347,25 +347,32 @@ curl.exe -s https://你的域名/vi-nsg/product/<url_key>-p<id> | Select-Object 
 ```
 
 
-## 运费规则（满 100.000 ₫ 免运）
+## 运费规则（全站免运费）
+
+**当前口径：无论订单金额多少，运费恒为 0。** 没有满额门槛、没有地区加价。
 
 | 小计 | 运费 | 合计 |
 |---|---|---|
-| **≥ 100.000 ₫** | **0 ₫**（Miễn phí） | 小计 |
-| **< 100.000 ₫** | **15.000 ₫** | 小计 + 15.000 |
+| 任意金额 | **0 ₫**（Miễn phí） | 小计 |
 | 空车 | 0 ₫ | 0 ₫ |
 
-- 唯一配置：`site/assets/config.js` 的 `freeShipThreshold: 100000` + `shippingFee: 15000`
+- 唯一配置：`site/assets/config.js` 的 `freeShipThreshold: 0` + `shippingFee: 0`
+  （`freeShipThreshold <= 0` 表示不设门槛，`LM.shipOf()` 直接返回 0）
 - 唯一实现：`site/assets/app.js` 的 `LM.shipOf(subtotal)` / `LM.shipGap(subtotal)`
-- 服务端同值：`functions/api/cart.js` 与 `scripts/serve.mjs` 顶部的 `FREE_SHIP_THRESHOLD` / `SHIPPING_FEE`（**改门槛必须三处同改**）
+- 服务端同值：`functions/api/cart.js` 与 `scripts/serve.mjs` 顶部的 `FREE_SHIP_THRESHOLD` / `SHIPPING_FEE`（**三处必须同改**）
 - 四处同源（含运费）：`#bp-total[data-amount]` == `window.__BP_CART__.total` == `/api/cart.total` == `/api/checkout.amount`
-- 购物车会提示「Mua thêm X ₫ để được miễn phí vận chuyển」；达标后变成「Đơn hàng đã được miễn phí vận chuyển 🎉」
-- 商品页卖点同步：`Freeship đơn từ 100.000 ₫` / `Grab giao trong ngày` / `Giao nhanh 2 giờ`
+- 购物车底部固定提示「**Miễn phí vận chuyển** toàn quốc cho mọi đơn hàng 🎉」
+- 商品页卖点同步：`Miễn phí vận chuyển`（Toàn quốc, không giới hạn giá trị đơn）/ `Grab giao trong ngày` / `Giao nhanh 2 giờ`
+- 弹窗卖点同步：`Miễn phí vận chuyển`，副行 `Miễn phí vận chuyển toàn quốc · Nội thành TP.HCM & Hà Nội`
+
+> **要恢复「满额免运费」**：把三处的 `freeShipThreshold` 改成门槛（如 `100000`）、
+> `shippingFee` 改成费用（如 `15000`）即可，**不需要改任何逻辑代码**。
 
 **自测**：
 
 ```powershell
 node _recon/test-shipping.mjs http://127.0.0.1:5411
+# 50.000 / 99.999 / 100.000 / 150.000 / 空车 → 运费全部为 0
 # 50.000→15.000 / 99.999→15.000 / 100.000→0 / 150.000→0 / 空车→0
 ```
 

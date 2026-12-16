@@ -2,11 +2,11 @@
  * GET /api/cart
  *
  * 契约 §5.2：结构与 window.__BP_CART__ 完全一致。
- * 运费口径与前端一致：小计 ≥ FREE_SHIP_THRESHOLD 免运费，否则收 SHIPPING_FEE。
- * （改门槛只改这里 + site/assets/config.js，两处必须同值）
+ * 运费口径：全站免运费（FREE_SHIP_THRESHOLD = 0 表示不设门槛，shipping 恒为 0）。
+ * （要恢复满额免运：改这两个常量 + site/assets/config.js，两处必须同值）
  */
-const FREE_SHIP_THRESHOLD = 100000;
-const SHIPPING_FEE = 15000;
+const FREE_SHIP_THRESHOLD = 0;
+const SHIPPING_FEE = 0;
 
 const readCookie = (request, name) => {
   const raw = request.headers.get('Cookie') || '';

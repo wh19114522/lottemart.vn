@@ -36,12 +36,12 @@
   <span class="now">${LM.money(price)}</span>
   ${off > 0 && list > price ? `<span class="old">${LM.money(list)}</span><span class="off">-${off}%</span>` : ''}
 </div>
-<p class="lm-pd-note">Giá sản phẩm đã gồm VAT. Miễn phí vận chuyển cho đơn từ ${LM.money(LM.freeShipThreshold?.() || 100000)}.</p>
+<p class="lm-pd-note">Giá sản phẩm đã gồm VAT. Miễn phí vận chuyển toàn quốc, không giới hạn giá trị đơn hàng.</p>
 
 <div class="lm-pd-perks">
   <div class="lm-pd-perk">
     <span class="ic">${LM.icon('truck')}</span>
-    <div><b>Freeship đơn từ ${LM.money(LM.freeShipThreshold?.() || 100000)}</b><span>Đơn dưới mức này phí vận chuyển ${LM.money(LM.shippingFee?.() || 15000)}</span></div>
+    <div><b>Miễn phí vận chuyển</b><span>Toàn quốc, không giới hạn giá trị đơn</span></div>
   </div>
   <div class="lm-pd-perk">
     <span class="ic">${LM.icon('star')}</span>

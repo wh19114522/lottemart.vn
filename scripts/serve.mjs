@@ -88,9 +88,10 @@ const sendFile = (res, file, extra = {}) => {
 };
 
 /* ---------------------------------------------------------------- Functions 等价实现 */
-/* 运费口径：与 site/assets/config.js 的 freeShipThreshold / shippingFee 必须同值 */
-const FREE_SHIP_THRESHOLD = 100000;
-const SHIPPING_FEE = 15000;
+/* 运费口径：与 site/assets/config.js 的 freeShipThreshold / shippingFee 必须同值
+ * 当前全站免运费：门槛 0 = 不设限，运费恒 0 */
+const FREE_SHIP_THRESHOLD = 0;
+const SHIPPING_FEE = 0;
 
 const apiCart = (req, res) => {
   let items = [];
