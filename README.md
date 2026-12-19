@@ -180,8 +180,38 @@ LM.pixel.reset()         // 清掉去重记录
 | 标题 | `Deal 5 Chấm — Giảm 50%`（「五折」的越南语说法，配 `-50%` 橙色角标） |
 | 副标题 | `Chỉ còn 50% giá gốc · số lượng có hạn, nhanh tay kẻo lỡ` |
 | 卡片 | 与全站同一套 `LM.card()`：真图、真名、5 折价 + 划线标价（全站唯一打折的一批）、星级、评价数、加购、可点进商品详情 |
-| 顺序 | 完全按 `deals50.txt` 里的行序（不是按销量/评分重排） |
+| 顺序 | 完全按 `deals50.txt` 里的行序（不是按销量/评分重排）；外部来源商品（见下）排在最前 |
 | 空态 | `deals50.txt` 为空 → 整块不渲染 |
+
+### 外部来源商品（Shopee，白底主图）
+
+非源站商品单独维护，**不要**塞进 `deals50.txt`（那套是抓源站的，重跑会覆盖）。
+
+| 文件 | 作用 |
+|---|---|
+| `_recon/shopee-products.json` | 3 款商品定义：名称、原价、类目、品牌、描述、图 key |
+| `_recon/white-bg.py` | 原图 → 白底方图 1000×1000（BFS 灌白 + 裁切 + 去角标） |
+| `_recon/to-webp.py` | 白底图 → WebP 两档（1000px 原图 / 300px 卡片） |
+| `_recon/upload-shopee.mjs` | 上传 R2：`cache/0x0/shopee/<key>.jpg.webp` 与 `cache/300x300/shopee/<key>.jpg.webp` |
+| `_recon/add-shopee-deals.mjs` | 幂等注入：详情分片 + `search.json` + 类目分片 + `deals50.json` |
+
+改价 / 改名只改 `shopee-products.json`，然后：
+
+```bash
+node _recon/add-shopee-deals.mjs      # 幂等，重复执行只会覆盖这 3 个 id
+node scripts/build.mjs
+```
+
+> **注**：这 3 款的 `list` 是**营销锚点价**（划线原价），5 折专区按 `list × 0.5` 定价。
+> 要按 Shopee 真实售价展示，把 `shopee-products.json` 里的 `list` 换成真实价再跑一遍即可。
+
+当前 3 款（`id` 900001–900003，不占用源站号段，源站最大 id ≈ 243269）：
+
+| id | 商品 | 原价 | 5折价 |
+|---|---|---|---|
+| 900001 | Sữa Chua Hy Lạp Chobani Greek Yogurt 160G | 99.000 ₫ | 49.500 ₫ |
+| 900002 | Thùng 24 Hộp Sữa Hạt 9 Loại Hạt Vinamilk Ít Đường 180ml | 259.000 ₫ | 129.500 ₫ |
+| 900003 | Thùng 48 Chai Sữa Chua Uống Susu 80ml | 289.000 ₫ | 144.500 ₫ |
 
 ### 换商品 / 加商品
 
