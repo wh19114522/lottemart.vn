@@ -545,11 +545,11 @@ npm run info                     # 重新生成条款页
 ### 仓库（已推送）
 
 ```
-https://github.com/zerookok0/lottemart.vn
+https://github.com/wh19114522/lottemart.vn
 ```
 
 ```bash
-git clone https://github.com/zerookok0/lottemart.vn.git
+git clone https://github.com/wh19114522/lottemart.vn.git
 cd lottemart.vn
 npm run build        # 生成 dist/
 ```
@@ -569,7 +569,7 @@ git push
 
 | 设置项 | 值 |
 |---|---|
-| 连接方式 | GitHub → 选 `zerookok0/lottemart.vn` |
+| 连接方式 | GitHub → 选 `wh19114522/lottemart.vn` |
 | Project name | `lottemart-vn`（随意，会变成 `<name>.pages.dev`） |
 | Framework preset | `None` |
 | Build command | `npm run build` |
