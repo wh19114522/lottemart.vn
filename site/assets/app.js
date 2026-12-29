@@ -19,7 +19,7 @@
      2026-12-29：img.lottemart.cfd 的 DNS 已失效（lottemart.cfd 整域不解析），
      所以不再直连 R2 域；域名恢复后把 IMG_HOST 换回 'https://img.lottemart.cfd' 即可，
      LM.img() 的映射会一并生效（无需改数据）。 */
-  const IMG_HOST = 'https://cdn.lottemart.vn';
+  const IMG_HOST = 'https://img.lottemart.lol';
   const IMG_BASE = IMG_HOST + '/media/catalog/product/cache/300x300/';
   LM.IMG_HOST = IMG_HOST;
   LM.img = (v) => {
