@@ -15,12 +15,16 @@
   const FAV_KEY = 'lm_fav';
 
   /* 图片：data 里存的是瘦身后相对路径，这里补回 CDN 前缀 */
-  /* 图片源：优先自建 R2 域（img.lottemart.cfd），源站 www 被 Imperva 按 IP 403，cdn 作备选 */
-  const IMG_HOST = 'https://img.lottemart.cfd';
+  /* 图片源：源站 CDN（cdn.lottemart.vn，实测 ~0.7s 且无防盗链）。
+     2026-12-29：img.lottemart.cfd 的 DNS 已失效（lottemart.cfd 整域不解析），
+     所以不再直连 R2 域；域名恢复后把 IMG_HOST 换回 'https://img.lottemart.cfd' 即可，
+     LM.img() 的映射会一并生效（无需改数据）。 */
+  const IMG_HOST = 'https://cdn.lottemart.vn';
   const IMG_BASE = IMG_HOST + '/media/catalog/product/cache/300x300/';
+  LM.IMG_HOST = IMG_HOST;
   LM.img = (v) => {
     if (!v) return '';
-    const s = String(v).replace(/^https?:\/\/(www|cdn)\.lottemart\.vn\//i, IMG_HOST + '/');
+    const s = String(v).replace(/^https?:\/\/(?:img\.lottemart\.cfd|www\.lottemart\.vn)\//i, IMG_HOST + '/');
     return /^https?:/i.test(s) ? s : IMG_BASE + s;
   };
 
@@ -149,7 +153,9 @@
     play: '<path d="M6 4l14 8-14 8z" fill="currentColor" stroke="none"/>',
   };
 
-  LM.icon = (name, cls) => `<svg class="ic ${cls || ''}" viewBox="0 0 24 24" aria-hidden="true">${I[name] || ''}</svg>`;
+  /* 图标：显式给 width/height，避免 CSS 未到时 <svg> 撑成默认尺寸（曾出现整屏黑圆） */
+  LM.icon = (name, cls) =>
+    `<svg class="ic ${cls || ''}" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">${I[name] || ''}</svg>`;
 
   /* ---------------------------------------------------------------- 星级 */
   LM.stars = (rating) => {
@@ -354,7 +360,7 @@
   <a class="lm-card-media" href="${LM.esc(url)}" aria-label="${LM.esc(name)}">
     <img src="${LM.esc(img)}" alt="${LM.esc(name)}" loading="lazy" decoding="async">
   </a>
-  ${badgeImg ? `<img class="lm-card-label" src="${LM.esc(badgeImg)}" alt="" loading="lazy">` : badgeName ? `<span class="lm-card-label-text">${LM.esc(badgeName)}</span>` : ''}
+  ${badgeImg ? `<img class="lm-card-label" src="${LM.esc(LM.img(badgeImg))}" alt="" loading="lazy">` : badgeName ? `<span class="lm-card-label-text">${LM.esc(badgeName)}</span>` : ''}
   <button class="lm-card-fav${fav}" type="button" data-fav="${LM.esc(pid)}" aria-label="Yêu thích">${LM.icon('heart')}</button>
   <button class="lm-card-cart" type="button" data-add="${LM.esc(pid)}" aria-label="Thêm vào giỏ hàng">${LM.icon('cart')}</button>
   <div class="lm-card-body">

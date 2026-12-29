@@ -84,8 +84,8 @@
           (b, i) =>
             `<a href="${esc(b.link)}" class="lm-hero-slide" data-slide="${i}" style="display:${i === 0 ? 'block' : 'none'}">
               <picture>
-                ${b.appImg ? `<source media="(max-width: 768px)" srcset="${esc(b.appImg)}">` : ''}
-                <img src="${esc(b.img)}" alt="${esc(b.title)}" loading="${i === 0 ? 'eager' : 'lazy'}">
+                ${b.appImg ? `<source media="(max-width: 768px)" srcset="${esc(LM.img(b.appImg))}">` : ''}
+                <img src="${esc(LM.img(b.img))}" alt="${esc(b.title)}" loading="${i === 0 ? 'eager' : 'lazy'}">
               </picture>
             </a>`
         )
@@ -135,7 +135,7 @@
       if (sec.key === 'today_check' && (home.promoBanners || []).length) {
         html.push(`<div class="container"><div class="lm-banners">
           ${home.promoBanners
-            .map((b) => `<a href="${esc(b.link)}"><img src="${esc(b.img)}" alt="${esc(b.title)}" loading="lazy"></a>`)
+            .map((b) => `<a href="${esc(b.link)}"><img src="${esc(LM.img(b.img))}" alt="${esc(b.title)}" loading="lazy"></a>`)
             .join('')}
         </div></div>`);
       }

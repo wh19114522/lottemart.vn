@@ -2,7 +2,11 @@ name = "lottemart-vn"
 pages_build_output_dir = "dist"
 compatibility_date = "2025-01-01"
 
-# 仓库：https://github.com/zerookok0/lottemart.vn
+# 站点主域（canonical / og:url / sitemap / robots 都用它）
+# 2026-12-29：lottemart.cfd 的 DNS 已失效，暂指 pages.dev；换新域名时只改这一行
+SITE_ORIGIN = "https://lottemartvn.pages.dev"
+
+# 仓库：https://github.com/wh19114522/lottemart.vn
 # 部署：
 #   npx wrangler pages deploy dist --project-name lottemart-vn
 # 或在 Cloudflare 面板接 GitHub 仓库：

@@ -2271,3 +2271,79 @@ p:last-child { margin-bottom: 0; }
 }
 
 
+
+/* =========================================================================
+ * 首屏兜底块（build.mjs 注入的 SSR 内容）：JS 接管前用户会看到它 1~4 秒，
+ * 必须长得像正式区块，否则像一屏裸文本（曾被称为"乱码闪烁"）。
+ * ========================================================================= */
+.lm-ssr {
+  margin: 18px 0;
+  padding: 16px 18px;
+  background: #fff;
+  border: 1px solid var(--line-soft);
+  border-radius: 14px;
+}
+.lm-ssr h1 {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.25;
+  font-weight: 800;
+  letter-spacing: -0.2px;
+  color: var(--ink, #141416);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.lm-ssr h1::before {
+  content: "";
+  width: 4px;
+  height: 19px;
+  border-radius: 2px;
+  background: var(--brand, #e30019);
+  flex: 0 0 auto;
+}
+.lm-ssr-sub {
+  margin: 6px 0 14px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.lm-ssr-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 8px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lm-ssr-list li {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  padding: 7px 10px;
+  font-size: 13px;
+  line-height: 1.35;
+  background: var(--bg-2);
+  border-radius: 9px;
+}
+.lm-ssr-list li a {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink, #141416);
+}
+.lm-ssr-list li strong {
+  color: var(--brand, #e30019);
+  font-size: 13.5px;
+  white-space: nowrap;
+}
+.lm-ssr-list li del {
+  color: var(--muted-2);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+/* 无 CSS 时的最后一道保险：图标不撑爆布局 */
+svg.ic { width: 20px; height: 20px; flex: 0 0 auto; }

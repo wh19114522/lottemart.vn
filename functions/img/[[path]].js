@@ -11,7 +11,7 @@
  *   /img/media/catalog/product/cache/300x300/4/9/xxx.webp
  *     → https://img.lottemart.cfd/media/catalog/product/cache/300x300/4/9/xxx.webp
  */
-const HOSTS = ['https://img.lottemart.cfd', 'https://cdn.lottemart.vn', 'https://www.lottemart.vn'];
+const HOSTS = ['https://cdn.lottemart.vn', 'https://www.lottemart.vn', 'https://img.lottemart.cfd'];
 
 const UA =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
