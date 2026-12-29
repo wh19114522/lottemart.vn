@@ -30,19 +30,29 @@
     return /^https?:/i.test(s) ? s : IMG_BASE + s;
   };
 
-  /* 图片兜底：自建 R2 域或源站任一失败 → 自动切同源 /img/ 代理（代理内部再依次回源）。
-     error 事件不冒泡，必须用捕获阶段监听。 */
+  /* 图片兜底：当前主源或任一备选源失败 → 自动切同源 /img/ 代理（代理内部再依次回源）。
+     error 事件不冒泡，必须用捕获阶段监听。
+     注意：主机名必须动态取自 IMG_HOST，否则换域名后回落会失效（2026-12-29 踩过）。 */
+  const IMG_FALLBACK_HOSTS = new Set(
+    [IMG_HOST, 'https://img.lottemart.lol', 'https://img.lottemart.cfd', 'https://cdn.lottemart.vn', 'https://www.lottemart.vn']
+      .map((h) => h.replace(/^https?:\/\//i, '').toLowerCase())
+  );
   document.addEventListener(
     'error',
     (e) => {
       const el = e.target;
       if (!el || el.tagName !== 'IMG') return;
       const src = el.getAttribute('src') || '';
-      if (el.dataset.imgFallback || src.startsWith('/img/')) return;
-      const m = src.match(/^https?:\/\/(?:img\.lottemart\.cfd|cdn\.lottemart\.vn|www\.lottemart\.vn)\/(.+)$/i);
-      if (!m) return;
+      if (el.dataset.imgFallback || src.startsWith('/img/') || src.startsWith('/assets/')) return;
+      let u;
+      try {
+        u = new URL(src, location.href);
+      } catch (err) {
+        return;
+      }
+      if (!IMG_FALLBACK_HOSTS.has(u.host.toLowerCase())) return;
       el.dataset.imgFallback = '1';
-      el.setAttribute('src', '/img/' + m[1]);
+      el.setAttribute('src', '/img' + u.pathname);
     },
     true
   );
