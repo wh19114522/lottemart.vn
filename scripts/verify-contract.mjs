@@ -254,10 +254,18 @@ const main = async () => {
   {
     const canon = (idxHome.match(/rel="canonical"\s+href="([^"]+)"/i) || [])[1] || '';
     const ogu = (idxHome.match(/property="og:url"\s+content="([^"]+)"/i) || [])[1] || '';
-    ok('canonical 是正式域名（不是 pages.dev 预览域）', /^https:\/\//.test(canon) && !/pages\.dev$/.test(canon.replace(/\/$/, '')), canon);
+    /* 2026-12-29：lottemart.cfd 的 DNS 已失效，站点暂挂 pages.dev。
+       这里不再硬性要求「不能是 pages.dev」，改为要求：
+       canonical 是 https、且不是已失效的 lottemart.cfd、且与 sitemap 同域。
+       将来换回正式域名，只要 wrangler.toml 的 SITE_ORIGIN 改对，这条断言自动继续通过。 */
+    ok(
+      'canonical 指向当前主域（非已失效的 lottemart.cfd）',
+      /^https:\/\//.test(canon) && !/^https:\/\/lottemart\.cfd/i.test(canon),
+      canon
+    );
     ok('og:url 与 canonical 同域', canon && ogu && new URL(canon).host === new URL(ogu).host, `${canon} / ${ogu}`);
     const smIdx = (await head('/sitemap.xml')).text;
-    ok('sitemap 里不含 pages.dev 预览域', !/pages\.dev/.test(smIdx), new URL(canon).host);
+    ok('sitemap 与 canonical 同域', smIdx.includes(new URL(canon).host), new URL(canon).host);
   }
   ok('首页有 JSON-LD', /application\/ld\+json/.test(idxHome));
   ok('首页静态 HTML 里有真实商品文本（无需 JS）', /lm-ssr-list/.test(idxHome) && /₫/.test(idxHome));

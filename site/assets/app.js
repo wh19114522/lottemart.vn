@@ -25,6 +25,8 @@
   LM.img = (v) => {
     if (!v) return '';
     const s = String(v).replace(/^https?:\/\/(?:img\.lottemart\.cfd|www\.lottemart\.vn)\//i, IMG_HOST + '/');
+    /* 站内绝对路径（/assets/shopee/xxx.webp 这类本地图）原样返回，不再拼 CDN 前缀 */
+    if (s.startsWith('/')) return s;
     return /^https?:/i.test(s) ? s : IMG_BASE + s;
   };
 
