@@ -3,8 +3,8 @@ pages_build_output_dir = "dist"
 compatibility_date = "2025-01-01"
 
 # 站点主域（canonical / og:url / sitemap / robots 都用它）
-# 2026-12-29：lottemart.cfd 的 DNS 已失效，暂指 pages.dev；换新域名时只改这一行
-SITE_ORIGIN = "https://lottemartvn.pages.dev"
+# 前台域名与图片域刻意分开：前台挂了换前台，图片（R2 自定义域 img.lottemart.lol）不受影响
+SITE_ORIGIN = "https://lottemart.asia"
 
 # 仓库：https://github.com/wh19114522/lottemart.vn
 # 部署：
